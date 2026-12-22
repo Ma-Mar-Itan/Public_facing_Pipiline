@@ -46,10 +46,13 @@
         <button type="button" id="clear" class="plain" hidden>Clear filters</button>
       </div>
     </div>
+    <div class="tools">
+    <button type="button" id="add" hidden>Add a task</button>
     <label class="find">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
       <input id="find" type="search" aria-label="Search" autocomplete="off" spellcheck="false">
     </label>
+    </div>
   </div>
   <div id="phases" role="group" aria-label="Papers by phase" hidden></div>
   <div class="layout">
@@ -58,5 +61,16 @@
   </div>
   <noscript><p>This page needs JavaScript to show the papers. The raw data is in <a href="status.json">status.json</a>.</p></noscript>
 </main>
+<dialog id="new-task" aria-labelledby="new-title">
+  <form>
+    <h2 id="new-title">Add a task</h2>
+    <label>What needs doing?<textarea id="new-text" rows="3" maxlength="500" required></textarea></label>
+    <fieldset><legend>Who is it for?</legend><div id="new-people"></div></fieldset>
+    <label>Which paper is it about?<select id="new-paper"></select></label>
+    <label>When is it due?<input type="date" id="new-due"></label>
+    <p class="secondary">GitHub opens with your task filled in. Sign in there and press <strong>Create</strong>. Everyone can read it, so leave out private details.</p>
+    <div class="buttons"><button type="submit" class="solid">Continue to GitHub</button><button type="button" id="new-cancel">Cancel</button></div>
+  </form>
+</dialog>
 </body>
 </html>

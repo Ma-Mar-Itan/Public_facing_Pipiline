@@ -18,7 +18,7 @@
     withdrawn: ["Withdrawn", "", "We took it back from the journal."],
     retired: ["Retired", "", "We have stopped working on this paper."]
   };
-  var ANY = "*";  // the "who" filter for tasks that any student can take
+  var ANY = "*";  // the "who" filter for tasks that anyone can take
   var TRACK = ["Checks", "Editor", "Reviewers", "Decision"];
   var PHASES = {
     Define: "Question, reading, design", Prepare: "Collecting and checking data", Test: "Running the tests",
@@ -174,7 +174,7 @@
     }
     var people = el("div", "people", null, el("span", "sr-only", "Assigned to "));
     t.students.forEach(function (s) { people.appendChild(el("span", "initials", s)); });
-    if (!t.students.length) people.appendChild(el("span", "", "Any student"));
+    if (!t.students.length) people.appendChild(el("span", "", "Anyone"));
     var state = t.done ? badge("Done", "green") : late ? badge("Late", "red") : badge("To do", "blue");
     var date = t.done ? el("div", "date", null, el("span", "", "Done " + nice(t.done)),
       t.due ? el("span", "secondary", "Due " + nice(t.due)) : null) :
@@ -271,8 +271,8 @@
   function taskFilters(all, rows) {
     var names = [];
     all.forEach(function (t) { t.students.forEach(function (s) { if (!names.includes(s)) names.push(s); }); });
-    var who = [["", "Everyone"]].concat(names.sort().map(function (s) { return [s, s]; }));
-    if (all.some(function (t) { return !t.students.length; })) who.push([ANY, "Any student"]);
+    var who = [["", "All people"]].concat(names.sort().map(function (s) { return [s, s]; }));
+    if (all.some(function (t) { return !t.students.length; })) who.push([ANY, "Anyone"]);
     filter("Assigned to", "who", who, keep(rows, ["state"]));
     filter("Status", "state", [["", "All tasks"], ["todo", "To do", "blue"], ["done", "Done", "green"]], keep(rows, ["who"]));
   }
@@ -301,7 +301,7 @@
     tracker: { title: "Journal submissions", search: "Search by title, code or journal",
       groups: ["stage", "round"], filters: trackerFilters, draw: paper,
       columns: ["Paper & journal", "Status", "Journal progress"] },
-    tasks: { title: "Tasks needed", search: "Search tasks, papers or initials",
+    tasks: { title: "Tasks needed", search: "Search tasks",
       groups: ["who", "state"], filters: taskFilters, draw: task,
       columns: ["Task & paper", "Assigned to", "Status", "Due date"] },
     pipeline: { title: "Research pipeline", search: "Search by title or project code",
@@ -325,6 +325,7 @@
     $("heading").textContent = view.title;
     $("find").placeholder = view.search;
     $("find").setAttribute("aria-label", view.search);
+    $("add").hidden = !tasks || !data.add_task;
     $("filters").replaceChildren();
     $("phases").replaceChildren();
     $("phases").hidden = tab !== "pipeline" || !all.length;
@@ -373,6 +374,36 @@
     reset();
     render();
     $("find").focus();
+  });
+
+  // This page cannot save anything. The form opens a new issue on GitHub, filled in; the app reads it from there.
+  function openForm() {
+    var people = $("new-people"), papers = $("new-paper");
+    people.replaceChildren.apply(people, (data.people || []).map(function (name) {
+      var box = el("input");
+      box.type = "checkbox";
+      box.value = name;
+      return el("label", "", null, box, document.createTextNode(name));
+    }));
+    papers.replaceChildren(new Option("No specific paper", ""));
+    [["Submission tracker", data.papers], ["Pipeline", data.projects]].forEach(function (g) {
+      var group = el("optgroup");
+      group.label = g[0];
+      g[1].forEach(function (p) { group.appendChild(new Option(p.title, p.title)); });
+      if (g[1].length) papers.appendChild(group);
+    });
+    $("new-task").showModal();
+  }
+  $("add").addEventListener("click", openForm);
+  $("new-cancel").addEventListener("click", function () { $("new-task").close(); });
+  $("new-task").querySelector("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var names = Array.from($("new-people").querySelectorAll(":checked"), function (box) { return box.value; });
+    var lines = ["For: " + names.join(", "), "Paper: " + $("new-paper").value, "Due: " + $("new-due").value];
+    window.open(data.add_task + "?title=" + encodeURIComponent($("new-text").value.trim().replace(/\s+/g, " ")) +
+      "&body=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+    $("new-task").close();
+    e.target.reset();
   });
 
   fetch("status.json", { cache: "no-store" })
