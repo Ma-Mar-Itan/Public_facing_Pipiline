@@ -1,6 +1,6 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T08:23:07+00:00",
+  "generated": "2026-12-22T08:45:31+00:00",
   "phases": [
     {
       "name": "Define",
@@ -53,13 +53,19 @@
     {
       "title": "Gender, Corruption, and Overdraft Access: Ownership versus Management",
       "code": "",
-      "journal": "Gender, Work & Organization",
-      "status": "with_editor",
+      "journal": "World Development",
+      "status": "technical_check",
       "round": 0,
-      "step": 2,
-      "since": "2026-12-10",
+      "step": 1,
+      "since": "2026-12-22",
       "last_checked": "",
-      "past": []
+      "past": [
+        {
+          "journal": "Gender, Work & Organization",
+          "outcome": "Rejected",
+          "decided": "2026-12-22"
+        }
+      ]
     },
     {
       "title": "Why Do Firms Misrepresent ESG Performance? A Critical Survey of Greenwashing, Brownwashing, Greenhushing, and CSR Decoupling",
