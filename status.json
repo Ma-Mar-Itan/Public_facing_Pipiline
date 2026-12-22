@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-22T13:12:11+00:00",
+  "generated": "2026-12-22T13:13:02+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -310,11 +310,10 @@
   "tasks": [
     {
       "id": "d7f00cd906587c73f708118e",
-      "waiting": true,
       "task": "Claude live test task, edited",
       "students": [],
       "due": "",
-      "done": "",
+      "done": "2026-12-22",
       "paper": "",
       "where": ""
     }
