@@ -1,23 +1,24 @@
-// Shows status.json. Uses textContent only, never innerHTML, so nothing in the file can run as code.
+// Insert all data as text, including titles and journal names.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var data = null, tab = "tracker", open = {};
-  var pick = { stage: "", round: "", phase: "", step: "", going: "" };
+  var pick = { stage: "", round: "", phase: "", step: "", going: "", who: "", state: "" };
 
   // status -> what a student reads, badge colour, one plain sentence. Order is the order of the buttons.
   var STAGES = {
-    preparing: ["Getting ready to send", "", "We are preparing it for a journal."],
+    preparing: ["Getting ready", "", "We are preparing it for a journal."],
     technical_check: ["Just submitted", "blue", "The journal is checking the files before an editor reads it."],
     with_editor: ["With editor", "blue", "The editor is deciding what happens next."],
-    under_review: ["Under review", "blue", "Experts are reading it. This is often the longest wait."],
+    under_review: ["Under review", "blue", "Reviewers are checking the paper and preparing their comments."],
     revise: ["Being revised", "amber", "The reviewers asked for changes and we are making them."],
-    rejected: ["Rejected", "red", "The journal said no. We are choosing where to send it next."],
+    rejected: ["Rejected", "red", "We’re choosing a new journal."],
     accepted: ["Accepted", "green", "The journal has agreed to publish it."],
-    published: ["Published", "green", "It is out."],
+    published: ["Published", "green", "The paper is now available to read."],
     withdrawn: ["Withdrawn", "", "We took it back from the journal."],
     retired: ["Retired", "", "We have stopped working on this paper."]
   };
+  var ANY = "*";  // the "who" filter for tasks that any student can take
   var TRACK = ["Checks", "Editor", "Reviewers", "Decision"];
   var PHASES = {
     Define: "Question, reading, design", Prepare: "Collecting and checking data", Test: "Running the tests",
@@ -43,7 +44,7 @@
   }
   function day(s) { return new Date(s + "T12:00:00"); }
   function nice(s, how) {
-    var o = how || { day: "numeric", month: "long" };
+    var o = how || { day: "numeric", month: "short" };
     if (!how && day(s).getFullYear() !== new Date().getFullYear()) o.year = "numeric";
     return day(s).toLocaleDateString("en-GB", o);
   }
@@ -53,75 +54,132 @@
   function stage(p) { return STAGES[p.status] || [(data.statuses || {})[p.status] || p.status, "", ""]; }
   function going(p) { return GOING[p.status] || [p.status, ""]; }
 
-  function paper(p) {
-    var s = stage(p), card = el("article", "card", null, el("h2", "", p.title));
-    if (p.journal) card.appendChild(el("p", "journal", p.journal));
-    card.appendChild(el("div", "state", null, el("span", "badge " + s[1], s[0] + (p.round ? " · R" + p.round : "")),
-      p.since ? el("span", "", "Since " + nice(p.since)) : null));
-    if (s[2]) card.appendChild(el("p", "", s[2]));
-    if (["technical_check", "with_editor", "under_review", "revise"].indexOf(p.status) >= 0) {
-      var track = el("ol", "track");
-      TRACK.forEach(function (name, i) {
-        var li = el("li", i + 1 < p.step ? "past" : i + 1 > p.step ? "" : p.status === "revise" ? "amber" : "now", name);
-        if (i + 1 === p.step) li.setAttribute("aria-current", "step");
-        track.appendChild(li);
-      });
-      card.appendChild(track);
+  function badge(label, colour) {
+    return el("span", "badge " + colour, label);
+  }
+
+  function identity(p, subtitle) {
+    return el("div", "identity", null, el("h2", "", p.title),
+      subtitle ? el("p", "secondary", subtitle) : null,
+      p.code ? el("span", "code", p.code) : null);
+  }
+
+  function progress(p, colour) {
+    var track = el("ol", "track " + colour);
+    TRACK.forEach(function (name, index) {
+      var step = index + 1;
+      var li = el("li", step < p.step ? "past" : step === p.step ? "now" : "", name);
+      if (step < p.step) li.appendChild(el("span", "tick"));
+      if (step === p.step) li.setAttribute("aria-current", "step");
+      track.appendChild(li);
+    });
+    return track;
+  }
+
+  function paper(p, key) {
+    var s = stage(p);
+    var active = ["technical_check", "with_editor", "under_review", "revise"].includes(p.status);
+    var state = el("div", "state", null, badge(s[0] + (p.round ? " · R" + p.round : ""), s[1]),
+      p.since ? el("span", "secondary", "Since " + nice(p.since)) : null);
+    var ago = p.last_checked ? -daysTo(p.last_checked) : null;
+    if (ago !== null) state.appendChild(el("span", "secondary", ago <= 0 ? "Checked today" : "Checked " + count(ago, "day") + " ago"));
+    var who = identity(p, p.journal);
+    if (p.past.length) who.appendChild(el("p", "secondary tried", "Tried before: " + p.past.map(function (h) { return h.journal; }).join(", ")));
+    var content = [who, state,
+      active ? progress(p, s[1]) : el("p", "meaning", s[2])];
+    var info = el("div", "info");
+    if (active) info.appendChild(el("p", "", s[2]));
+    if (p.last_checked) {
+      info.appendChild(el("p", "secondary", "Last checked " + nice(p.last_checked) +
+        " (" + (ago <= 0 ? "today" : count(ago, "day") + " ago") + ")"));
+    } else if (active) {
+      info.appendChild(el("p", "secondary", "Not checked yet"));
     }
     if (p.past.length) {
-      var ul = el("ul");
+      var history = el("ul", "history");
       p.past.forEach(function (h) {
-        ul.appendChild(el("li", "", null, el("span", "", h.journal),
-          el("span", "", h.outcome + (h.decided ? ", " + nice(h.decided, { month: "long", year: "numeric" }) : ""))));
+        history.appendChild(el("li", "", null, el("span", "", h.journal),
+          el("span", "secondary", h.outcome + (h.decided ? " · " + nice(h.decided, { month: "short", year: "numeric" }) : ""))));
       });
-      card.appendChild(el("div", "before", null, el("h3", "", "Tried before"), ul));
+      info.append(el("h3", "", "Previous journals"), history);
     }
-    var ago = p.last_checked ? -daysTo(p.last_checked) : null;
-    var foot = el("div", "foot", null,
-      el("span", "", ago === null ? (p.step && p.step < 4 ? "Not checked yet" : "") :
-        "Last checked " + nice(p.last_checked) + " (" + (ago <= 0 ? "today" : count(ago, "day") + " ago") + ")"),
-      p.code ? el("span", "", p.code) : null);
-    if (foot.textContent) card.appendChild(foot);
-    return card;
+    if (!info.childElementCount) {
+      var row = el("article", "row");
+      row.append(...content);
+      return row;
+    }
+    var summary = el("summary", "row", null, ...content);
+    summary.appendChild(el("span", "chevron", null, el("span", "sr-only", "Submission details")));
+    var details = el("details", "paper", null, summary, info);
+    remember(details, "paper-" + key);
+    return el("article", "", null, details);
+  }
+
+  function remember(details, key) {
+    details.open = !!open[key];
+    details.addEventListener("toggle", function () { open[key] = details.open; });
   }
 
   function expected(name, when) {
     if (!when) return null;
     var left = daysTo(when);
-    var n = el("span", "", null, el("b", "", name + ": "), document.createTextNode(nice(when) + " "));
-    n.appendChild(el("span", left < 0 ? "late" : "",
-      "(" + (left === 0 ? "today" : left > 0 ? "in " + count(left, "day") : count(-left, "day") + " late") + ")"));
-    return n;
+    return el("div", "date", null, el("span", "", name + " " + nice(when)),
+      el("span", left < 0 ? "late" : left === 0 ? "today" : "secondary",
+        left === 0 ? "Today" : left > 0 ? count(left, "day") + " left" : count(-left, "day") + " late"));
   }
 
   function project(p, key) {
-    var g = going(p), card = el("article", "card", null, el("h2", "", p.title));
-    card.appendChild(el("div", "state", null, p.priority !== null && p.priority !== undefined ?
-      el("span", "badge dark", "Priority " + p.priority) : null, el("span", "badge " + g[1], g[0]), el("span", "", p.phase)));
-    if (p.stage) card.appendChild(el("p", "", null, el("strong", "", p.stage_name), el("br"), el("span", "soft", SAYS[p.stage - 1])));
-    else card.appendChild(el("p", "soft", PHASES[p.phase] || ""));
-    if (p.next_update || p.deadline)
-      card.appendChild(el("p", "dates", null, expected("Next update", p.next_update), expected("Deadline", p.deadline)));
-    if (!p.stage) {
-      if (p.code) card.appendChild(el("div", "foot", null, el("span", "", p.code)));
-      return card;
+    var g = going(p), dates = el("div", "dates", null,
+      expected("Next update", p.next_update), expected("Deadline", p.deadline));
+    if (!dates.childElementCount) dates.appendChild(el("span", "secondary", "No dates set"));
+    var paper = identity(p);
+    if (p.priority != null) paper.prepend(el("span", "priority", "Priority " + p.priority));
+    var phase = el("div", "phase-name", null, el("strong", "", p.phase),
+      el("p", "secondary", p.stage ? p.stage_name : PHASES[p.phase]));
+    var card = el("article", "row", null, paper, badge(g[0], g[1]), phase, dates);
+    if (p.stage) {
+      phase.appendChild(el("p", "explanation", SAYS[p.stage - 1]));
+      var list = el("ol", "steps");
+      for (var i = 1; i <= p.stages; i++) {
+        var done = i < p.stage || p.status === "complete";
+        var li = el("li", done ? "past" : i === p.stage ? "now" : "",
+          data.stage_names[i] + (done ? " (done)" : i === p.stage ? " (now)" : ""));
+        if (!done && i === p.stage) li.setAttribute("aria-current", "step");
+        list.appendChild(li);
+      }
+      var more = el("details", "more", null, el("summary", "plain", null,
+        el("span", "closed", "See all steps"), el("span", "opened", "Hide steps"), el("span", "chevron")),
+        list);
+      remember(more, "steps-" + key);
+      phase.prepend(el("span", "step-count", "Step " + p.stage + " of " + p.stages));
+      card.appendChild(more);
     }
-    var bar = el("div", "steps-bar"), list = el("ol", "steps");
-    bar.setAttribute("aria-hidden", "true");
-    for (var i = 1; i <= p.stages; i++) {
-      var c = i < p.stage || p.status === "complete" ? "past" : i === p.stage ? "now" : "";
-      bar.appendChild(el("span", c));
-      list.appendChild(el("li", c, data.stage_names[i] + (c === "past" ? " (done)" : c === "now" ? " (now)" : "")));
-    }
-    var more = el("button", "plain", open[key] ? "Hide steps" : "See all steps");
-    more.type = "button";
-    more.dataset.key = "steps-" + key;
-    more.setAttribute("aria-expanded", String(!!open[key]));
-    more.addEventListener("click", function () { open[key] = !open[key]; render(); });
-    card.appendChild(bar);
-    card.appendChild(el("div", "foot", null, el("span", "", "Step " + p.stage + " of " + p.stages + (p.code ? " · " + p.code : "")), more));
-    if (open[key]) card.appendChild(list);
     return card;
+  }
+
+  function task(t) {
+    var late = !t.done && t.due && daysTo(t.due) < 0;
+    var job = el("div", "job", null, el("h2", "", t.task));
+    if (t.paper) {
+      var see = el("button", "plain paper-link", t.paper);
+      see.type = "button";
+      see.setAttribute("aria-label", "View paper, " + t.paper);
+      see.addEventListener("click", function () {
+        reset();
+        $("find").value = t.paper;
+        go(t.where);
+        $("heading").focus({ preventScroll: true });
+      });
+      job.appendChild(see);
+    }
+    var people = el("div", "people", null, el("span", "sr-only", "Assigned to "));
+    t.students.forEach(function (s) { people.appendChild(el("span", "initials", s)); });
+    if (!t.students.length) people.appendChild(el("span", "", "Any student"));
+    var state = t.done ? badge("Done", "green") : late ? badge("Late", "red") : badge("To do", "blue");
+    var date = t.done ? el("div", "date", null, el("span", "", "Done " + nice(t.done)),
+      t.due ? el("span", "secondary", "Due " + nice(t.due)) : null) :
+      expected("Due", t.due) || el("span", "secondary", "No due date");
+    return el("article", "row", null, job, people, state, el("div", "dates", null, date));
   }
 
   function button(cls, group, value, inside) {
@@ -129,7 +187,7 @@
     b.type = "button";
     b.dataset.key = group + "-" + value;
     b.setAttribute("aria-pressed", String(on));
-    inside.forEach(function (n) { b.appendChild(n); });
+    b.append(...inside);
     b.addEventListener("click", function () {
       pick[group] = on ? "" : value;
       if (group === "phase") pick.step = "";
@@ -137,21 +195,58 @@
     });
     return b;
   }
-  // choices: [value, name]; rows: what the other filters leave; test(row, value) says whether a choice keeps the row
-  function chips(title, group, choices, rows, test) {
-    var box = el("div", "chips");
-    box.dataset.row = group;
-    choices.forEach(function (c) {
-      var n = rows.filter(function (r) { return c[0] === "" || test(r, c[0]); }).length;
-      box.appendChild(button("chip", group, c[0], [document.createTextNode(c[1]), el("span", "", n)]));
+
+  // On narrow screens each filter group opens below its button.
+  function closeFilters(focus) {
+    var trigger = $("filters").querySelector('[aria-expanded="true"]');
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", "false");
+      if (focus) trigger.focus({ preventScroll: true });
+    }
+  }
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#filters")) closeFilters(false);
+  });
+  document.addEventListener("focusin", function (e) {
+    var trigger = $("filters").querySelector('[aria-expanded="true"]');
+    if (trigger && !trigger.closest(".filter").contains(e.target)) closeFilters(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeFilters(true);
+  });
+
+  function filter(title, group, choices, rows) {
+    var options = el("div", "options");
+    options.id = "choices-" + group;
+    var selected = choices.find(function (c) { return pick[group] === c[0]; });
+    var toggle = el("button", "toggle", null, el("span", "", selected[0] === "" ? title : selected[1]), el("span", "chevron"));
+    toggle.type = "button";
+    toggle.dataset.key = group;
+    toggle.setAttribute("aria-controls", options.id);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-pressed", String(pick[group] !== ""));
+    toggle.addEventListener("click", function () {
+      var expand = toggle.getAttribute("aria-expanded") === "false";
+      closeFilters(false);
+      toggle.setAttribute("aria-expanded", String(expand));
     });
-    return el("section", "", null, el("h2", "ask", title), box);
+    choices.forEach(function (c) {
+      var n = rows.filter(function (r) { return c[0] === "" || is[group](r, c[0]); }).length;
+      options.appendChild(button("choice " + (c[2] || ""), group, c[0], [
+        el("span", "label", c[1]), el("span", "number", n)
+      ]));
+    });
+    var box = el("section", "filter", null, el("h2", "", title), toggle, options);
+    box.setAttribute("aria-label", title);
+    $("filters").appendChild(box);
   }
 
   var is = {
     stage: function (r, v) { return r.status === v; }, round: function (r, v) { return r.round === v; },
     phase: function (r, v) { return r.phase === v; }, step: function (r, v) { return r.stage === v; },
-    going: function (r, v) { return r.status === v; }
+    going: function (r, v) { return r.status === v; },
+    who: function (r, v) { return v === ANY ? !r.students.length : r.students.indexOf(v) >= 0; },
+    state: function (r, v) { return (r.done ? "done" : "todo") === v; }
   };
   function keep(rows, groups) {
     return rows.filter(function (r) {
@@ -159,71 +254,123 @@
     });
   }
 
-  function render() {
-    var focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
-    var tracker = tab === "tracker", all = tracker ? data.papers : data.projects, q = $("find").value.trim().toLowerCase();
-    var rows = all.filter(function (r) {
-      return [r.title, r.code, r.journal || ""].join(" ").toLowerCase().indexOf(q) >= 0;
-    });
-    $("tab-tracker").setAttribute("aria-pressed", String(tracker));
-    $("tab-pipeline").setAttribute("aria-pressed", String(!tracker));
-    $("heading").textContent = tracker ? "Where our papers are" : "What we are working on";
-    $("lede").textContent = tracker ? "Finished papers, and how far each one is with its journal."
-      : "Papers still being researched, before they go to a journal. The highest priority comes first.";
-    $("find").placeholder = tracker ? "Title, code or journal" : "Title or project code";
-    var filters = $("filters"), list = $("papers"), shown;
-    var swiped = {};  // on a phone the filter rows are swiped sideways: keep their place when they are drawn again
-    filters.querySelectorAll("[data-row]").forEach(function (n) { swiped[n.dataset.row] = n.scrollLeft; });
-    filters.textContent = list.textContent = "";
+  function statusChoices(rows, names) {
+    return [["", "All statuses"]].concat(Object.keys(names)
+      .filter(function (key) { return rows.some(function (r) { return r.status === key; }); })
+      .map(function (key) { return [key, names[key][0], names[key][1] || "grey"]; }));
+  }
 
-    if (tracker) {
-      var used = Object.keys(STAGES).filter(function (k) { return all.some(function (r) { return r.status === k; }); });
-      var top = Math.max.apply(null, [0].concat(all.map(function (r) { return r.round; })));
-      var rounds = [["", "Any round"]];
-      for (var r = 0; r <= top; r++) rounds.push([r, roundName(r)]);
-      if (all.length) {
-        filters.appendChild(chips("Where is it?", "stage", [["", "All"]].concat(used.map(function (k) { return [k, STAGES[k][0]]; })),
-          keep(rows, ["round"]), is.stage));
-        if (top) filters.appendChild(chips("Which round?", "round", rounds, keep(rows, ["stage"]), is.round));
+  function trackerFilters(all, rows) {
+    filter("Status", "stage", statusChoices(all, STAGES), keep(rows, ["round"]));
+    var top = Math.max.apply(null, all.map(function (r) { return r.round; }));
+    var rounds = [["", "All rounds"]];
+    for (var r = 0; r <= top; r++) rounds.push([r, roundName(r)]);
+    filter("Round", "round", rounds, keep(rows, ["stage"]));
+  }
+
+  function taskFilters(all, rows) {
+    var names = [];
+    all.forEach(function (t) { t.students.forEach(function (s) { if (!names.includes(s)) names.push(s); }); });
+    var who = [["", "Everyone"]].concat(names.sort().map(function (s) { return [s, s]; }));
+    if (all.some(function (t) { return !t.students.length; })) who.push([ANY, "Any student"]);
+    filter("Assigned to", "who", who, keep(rows, ["state"]));
+    filter("Status", "state", [["", "All tasks"], ["todo", "To do", "blue"], ["done", "Done", "green"]], keep(rows, ["who"]));
+  }
+
+  function pipelineFilters(all, rows) {
+    var inPhase = keep(rows, ["going"]), first = 1, steps = [["", "All steps"]];
+    data.phases.forEach(function (ph) {
+      var n = inPhase.filter(function (r) { return r.phase === ph.name; }).length;
+      $("phases").appendChild(button("phase", "phase", ph.name, [
+        el("span", "num", n), el("span", "", ph.name), el("span", "description", PHASES[ph.name])
+      ]));
+      if (!pick.phase || pick.phase === ph.name) {
+        for (var i = first; i <= ph.last; i++) {
+          if (all.some(function (p) { return p.stage === i; })) steps.push([i, data.stage_names[i]]);
+        }
       }
-      shown = keep(rows, ["stage", "round"]);
-      shown.forEach(function (p) { list.appendChild(paper(p)); });
-    } else {
-      var inPhase = keep(rows, ["going"]), pipe = el("div", "pipe"), first = 1, steps = [];
-      data.phases.forEach(function (ph) {
-        var n = inPhase.filter(function (r) { return r.phase === ph.name; }).length;
-        pipe.appendChild(button("phase", "phase", ph.name, [el("span", "num", n),
-          el("span", "", ph.name, el("small", "", PHASES[ph.name] || ""))]));
-        if (pick.phase === ph.name) for (var i = first; i <= ph.last; i++) steps.push([i, data.stage_names[i]]);
-        first = ph.last + 1;
-      });
-      filters.appendChild(el("section", "card phases", null, el("h2", "ask", "Papers in each phase"), pipe));
-      var stepped = keep(rows, ["going", "phase"]);
-      if (steps.length > 1 && stepped.some(function (r) { return r.stage; }))
-        filters.appendChild(chips("Steps in this phase", "step", [["", "All steps"]].concat(steps), stepped, is.step));
-      var states = Object.keys(GOING).filter(function (k) { return all.some(function (r) { return r.status === k; }); });
-      if (states.length > 1)
-        filters.appendChild(chips("How is it going?", "going", [["", "All"]].concat(states.map(function (k) { return [k, GOING[k][0]]; })),
-          keep(rows, ["phase", "step"]), is.going));
-      shown = keep(rows, ["phase", "step", "going"]);
-      shown.forEach(function (p) { list.appendChild(project(p, all.indexOf(p))); });
+      first = ph.last + 1;
+    });
+    filter("Status", "going", statusChoices(all, GOING), keep(rows, ["phase", "step"]));
+    if (steps.length > 1) {
+      filter("Step", "step", steps, keep(rows, ["going", "phase"]));
     }
-    $("shown").textContent = !all.length ? "No papers here yet." : shown.length === all.length ? "All " + count(all.length, "paper")
-      : shown.length ? "Showing " + shown.length + " of " + count(all.length, "paper") : "No papers match.";
-    $("clear").hidden = shown.length === all.length;
-    filters.querySelectorAll("[data-row]").forEach(function (n) { n.scrollLeft = swiped[n.dataset.row] || 0; });
+  }
+
+  var views = {
+    tracker: { title: "Journal submissions", search: "Search by title, code or journal",
+      groups: ["stage", "round"], filters: trackerFilters, draw: paper,
+      columns: ["Paper & journal", "Status", "Journal progress"] },
+    tasks: { title: "Student tasks", search: "Search tasks, papers or initials",
+      groups: ["who", "state"], filters: taskFilters, draw: task,
+      columns: ["Task & paper", "Assigned to", "Status", "Due date"] },
+    pipeline: { title: "Research pipeline", search: "Search by title or project code",
+      groups: ["phase", "step", "going"], filters: pipelineFilters, draw: project,
+      columns: ["Paper", "Status", "Phase", "Key dates"] }
+  };
+
+  function render() {
+    if (!data) return;
+    var focused = document.activeElement.dataset.key;
+    var view = views[tab], tasks = tab === "tasks", q = $("find").value.trim().toLowerCase();
+    var all = tab === "tracker" ? data.papers : tasks ? data.tasks || [] : data.projects;
+    var thing = tasks ? "task" : "paper";
+    var rows = all.filter(function (r) {
+      var fields = tasks ? [r.task, r.paper].concat(r.students) : [r.title, r.code, r.journal || ""];
+      return fields.join(" ").toLowerCase().includes(q);
+    });
+    Object.keys(views).forEach(function (name) {
+      $("tab-" + name).setAttribute("aria-pressed", String(tab === name));
+    });
+    $("heading").textContent = view.title;
+    $("find").placeholder = view.search;
+    $("find").setAttribute("aria-label", view.search);
+    $("filters").replaceChildren();
+    $("phases").replaceChildren();
+    $("phases").hidden = tab !== "pipeline" || !all.length;
+    if (all.length) view.filters(all, rows);
+
+    var shown = keep(rows, view.groups), list = $("papers");
+    list.replaceChildren();
+    list.className = tab;
+    $("shown").textContent = (shown.length === all.length ? "" : shown.length + " of ") + count(all.length, thing);
+    $("clear").hidden = !q && view.groups.every(function (g) { return pick[g] === ""; });
+    if (shown.length) {
+      var labels = el("div", "columns");
+      view.columns.forEach(function (name) { labels.appendChild(el("span", "", name)); });
+      list.appendChild(labels);
+      shown.forEach(function (r) { list.appendChild(view.draw(r, all.indexOf(r))); });
+    } else {
+      list.appendChild(el("div", "empty", null,
+        el("h2", "", all.length ? "No matching " + thing + "s" : "No " + thing + "s yet"),
+        el("p", "secondary", all.length ? "Try a different search or clear the filters." :
+          tasks ? "New tasks will appear here when they’re assigned." :
+          "Papers will appear here when they’re added.")));
+    }
     if (focused) {
       var again = document.querySelector('[data-key="' + CSS.escape(focused) + '"]');
+      if (again && !again.offsetWidth) again = again.closest(".filter").querySelector(".toggle");
       if (again) again.focus({ preventScroll: true });
     }
   }
 
-  function go(name) { tab = name; render(); window.scrollTo(0, 0); }
-  $("tab-tracker").addEventListener("click", function () { go("tracker"); });
-  $("tab-pipeline").addEventListener("click", function () { go("pipeline"); });
-  $("clear").addEventListener("click", function () {
+  function go(name) {
+    tab = name;
+    render();
+    window.scrollTo(0, 0);
+  }
+  Object.keys(views).forEach(function (name) {
+    $("tab-" + name).addEventListener("click", function () {
+      if (name !== tab) reset();
+      go(name);
+    });
+  });
+  function reset() {
     Object.keys(pick).forEach(function (k) { pick[k] = ""; });
     $("find").value = "";
+  }
+  $("clear").addEventListener("click", function () {
+    reset();
     render();
     $("find").focus();
   });
@@ -233,8 +380,9 @@
     .then(function (d) {
       data = d;
       document.title = $("site-title").textContent = d.title || "Our research";
-      $("updated").textContent = "Last updated " + new Date(d.generated).toLocaleString("en-GB",
-        { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + ".";
+      $("updated").textContent = "Updated " + new Date(d.generated).toLocaleString("en-GB",
+        { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      $("updated").title = "Last updated " + new Date(d.generated).toLocaleString("en-GB");
       var code = new URLSearchParams(location.search).get("code");
       if (code) {
         $("find").value = code;
