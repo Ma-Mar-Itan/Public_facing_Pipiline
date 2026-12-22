@@ -1,25 +1,41 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T10:58:25+00:00",
+  "generated": "2026-12-22T11:07:51+00:00",
   "phases": [
     {
-      "name": "Define",
+      "name": "On hold",
+      "last": 0
+    },
+    {
+      "name": "Conceptualization",
+      "last": 1
+    },
+    {
+      "name": "Literature review",
+      "last": 2
+    },
+    {
+      "name": "Methodology",
       "last": 3
     },
     {
-      "name": "Prepare",
+      "name": "Data collection",
       "last": 5
     },
     {
-      "name": "Test",
+      "name": "Analysis",
       "last": 9
+    },
+    {
+      "name": "Writing",
+      "last": 11
     },
     {
       "name": "Review",
       "last": 11
     },
     {
-      "name": "Released",
+      "name": "Ready",
       "last": 12
     }
   ],
@@ -35,7 +51,7 @@
     "9": "Robustness checks",
     "10": "Internal review",
     "11": "Writing the report",
-    "12": "Released"
+    "12": "Ready to submit"
   },
   "statuses": {
     "preparing": "Not submitted",
@@ -65,7 +81,8 @@
           "outcome": "Rejected",
           "decided": "2026-12-22"
         }
-      ]
+      ],
+      "note": ""
     },
     {
       "title": "Why Do Firms Misrepresent ESG Performance? A Critical Survey of Greenwashing, Brownwashing, Greenhushing, and CSR Decoupling",
@@ -76,7 +93,8 @@
       "step": 3,
       "since": "",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "Bridging Financial and Gender Gaps: The Role of Inclusive Green Finance",
@@ -87,7 +105,8 @@
       "step": 3,
       "since": "",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "Renewable Energy Adoption and Internal Capability Transformation: Evidence on Skills and Firm Performance",
@@ -98,7 +117,8 @@
       "step": 2,
       "since": "",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "Bank Crises: Recurring Perfect Storm or Rare Events",
@@ -109,7 +129,8 @@
       "step": 2,
       "since": "",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "Does the Fit Make Sense? Reasonableness of Fit in Corporate Greenwashing Prediction?",
@@ -120,7 +141,8 @@
       "step": 3,
       "since": "2026-12-11",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "Does ESG Performance Lead to Faster Efficient Financial Reporting?",
@@ -131,7 +153,8 @@
       "step": 2,
       "since": "",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "Balancing Fintech Innovation and Systemic Risk: An Evolutionary Game Model of Regulatory Leverage",
@@ -142,7 +165,8 @@
       "step": 3,
       "since": "2026-12-18",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "Trade policy uncertainty and islamic equity sector returns",
@@ -153,7 +177,8 @@
       "step": 1,
       "since": "",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "Demystifying the Black Box: Do Family Firms Protect Small Shareholders?",
@@ -164,7 +189,8 @@
       "step": 4,
       "since": "2026-11-30",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     },
     {
       "title": "What Do Lenders See? Disentangling Gender Signals from Organizational Substance in Credit Markets",
@@ -175,7 +201,8 @@
       "step": 0,
       "since": "",
       "last_checked": "",
-      "past": []
+      "past": [],
+      "note": ""
     }
   ],
   "projects": [
@@ -190,7 +217,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Beyond Compliance: ESG as Reputational Capital, Marketing Synergies, and Firm Value",
@@ -203,7 +231,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Ethical Screening and Performance Cost: Evidence from Emerging Markets",
@@ -216,7 +245,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Female Management & Energy Effeciency",
@@ -229,7 +259,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "From Nature Dependence to Realized Risk: Ecosystem Deterioration and Firm Performance",
@@ -242,7 +273,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Green Capability Gap: Why Renewable Energy and Workforce Development Must Go Together in MENA",
@@ -255,20 +287,22 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Nature risk and UAE companies",
       "code": "",
-      "phase": "Define",
+      "phase": "Conceptualization",
       "stage": 1,
       "stages": 12,
       "stage_name": "Scoping the question",
-      "status": "on hold",
+      "status": "needs attention",
       "updated": "2026-12-18",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Once ethical, always ethical?",
@@ -281,7 +315,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Regime-Dependent Determinants of Systemic Banking Crises: Evidence from a Finite-Mixture Logit Model",
@@ -294,7 +329,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "The Macroeconomic Determinants of Equity Market Valuation: International Evidence from Price–Earnings Ratios",
@@ -307,7 +343,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Who manages the green transition? Female board leadership, climate transition shocks, and the market and accounting responses of US firms",
@@ -320,7 +357,8 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": ""
+      "next_update": "",
+      "note": ""
     }
   ],
   "tasks": [],

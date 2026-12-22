@@ -21,12 +21,14 @@
   var ANY = "*";  // the "who" filter for tasks that anyone can take
   var TRACK = ["Checks", "Editor", "Reviewers", "Decision"];
   var PHASES = {
-    Define: "Question, reading, design", Prepare: "Collecting and checking data", Test: "Running the tests",
-    Review: "Checking and writing", Released: "Finished"
+    "On hold": "Resting for a while", "Conceptualization": "Shaping the question",
+    "Literature review": "Reading other papers", "Methodology": "Planning the tests",
+    "Data collection": "Gathering and checking", "Analysis": "Running the tests",
+    "Writing": "Writing the paper", "Review": "Checking the draft", "Ready": "Ready to submit"
   };
   var GOING = {
     "in progress": ["In progress", "blue"], "waiting for supervisor review": ["Waiting for supervisor", "amber"],
-    "on hold": ["On hold", "red"], "approved, starting soon": ["Starting soon", ""], "complete": ["Finished", "green"]
+    "needs attention": ["Needs attention", "red"], "on hold": ["On hold", ""], "approved, starting soon": ["Starting soon", ""], "complete": ["Ready", "green"]
   };
   var SAYS = ["Turning the idea into a clear question.", "Reading what other papers have already found.",
     "Deciding how the question will be tested.", "Gathering the data the study needs.",
@@ -61,6 +63,7 @@
   function identity(p, subtitle) {
     return el("div", "identity", null, el("h2", "", p.title),
       subtitle ? el("p", "secondary", subtitle) : null,
+      p.note ? el("p", "note", p.note) : null,
       p.code ? el("span", "code", p.code) : null);
   }
 
@@ -278,18 +281,17 @@
   }
 
   function pipelineFilters(all, rows) {
-    var inPhase = keep(rows, ["going"]), first = 1, steps = [["", "All steps"]];
+    var inPhase = keep(rows, ["going"]), steps = [["", "All steps"]];
     data.phases.forEach(function (ph) {
       var n = inPhase.filter(function (r) { return r.phase === ph.name; }).length;
       $("phases").appendChild(button("phase", "phase", ph.name, [
-        el("span", "num", n), el("span", "", ph.name), el("span", "description", PHASES[ph.name])
+        el("span", "num", n), el("span", "", ph.name), el("span", "description", PHASES[ph.name] || "")
       ]));
-      if (!pick.phase || pick.phase === ph.name) {
-        for (var i = first; i <= ph.last; i++) {
-          if (all.some(function (p) { return p.stage === i; })) steps.push([i, data.stage_names[i]]);
-        }
+    });
+    Object.keys(data.stage_names).map(Number).forEach(function (i) {
+      if (all.some(function (p) { return p.stage === i && (!pick.phase || p.phase === pick.phase); })) {
+        steps.push([i, data.stage_names[i]]);
       }
-      first = ph.last + 1;
     });
     filter("Status", "going", statusChoices(all, GOING), keep(rows, ["phase", "step"]));
     if (steps.length > 1) {
