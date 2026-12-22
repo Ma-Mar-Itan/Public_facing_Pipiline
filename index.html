@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132c3e">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Our research</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 27V17h5v10zm10 0V10h5v17zm10 0V4h5v23z" fill="#87e0c9"/><path d="M3 10 13 3" stroke="#7fe2c7" stroke-width="3"/></svg>
+      <span id="site-title">Our research</span>
+    </div>
+    <nav aria-label="Pages">
+      <button type="button" id="tab-tracker" aria-pressed="true">Submission tracker</button>
+      <button type="button" id="tab-pipeline" aria-pressed="false">Pipeline</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <h1 id="heading"></h1>
+  <p id="lede" class="soft"></p>
+  <label class="find">Find a project
+    <input id="find" type="search" autocomplete="off" spellcheck="false">
+  </label>
+  <div id="filters"></div>
+  <div class="found" role="status"><span id="shown">Loading…</span> <button type="button" id="clear" class="plain" hidden>Clear filters</button></div>
+  <div id="papers" class="papers"></div>
+  <noscript><p>This page needs JavaScript to show the papers. The raw data is in <a href="status.json">status.json</a>.</p></noscript>
+  <footer id="updated"></footer>
+</main>
+</body>
+</html>

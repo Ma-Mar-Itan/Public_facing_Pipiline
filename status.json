@@ -1,0 +1,359 @@
+{
+  "title": "Our research",
+  "generated": "2026-12-22T08:23:07+00:00",
+  "phases": [
+    {
+      "name": "Define",
+      "last": 3
+    },
+    {
+      "name": "Prepare",
+      "last": 5
+    },
+    {
+      "name": "Test",
+      "last": 9
+    },
+    {
+      "name": "Review",
+      "last": 11
+    },
+    {
+      "name": "Released",
+      "last": 12
+    }
+  ],
+  "stage_names": {
+    "1": "Scoping the question",
+    "2": "Literature review",
+    "3": "Research design",
+    "4": "Collecting data",
+    "5": "Checking data",
+    "6": "Diagnostics",
+    "7": "Replicating a benchmark",
+    "8": "Estimation",
+    "9": "Robustness checks",
+    "10": "Internal review",
+    "11": "Writing the report",
+    "12": "Released"
+  },
+  "statuses": {
+    "preparing": "Not submitted",
+    "technical_check": "Technical check",
+    "with_editor": "With editor",
+    "under_review": "Under review",
+    "revise": "Revise and resubmit",
+    "accepted": "Accepted",
+    "published": "Published",
+    "rejected": "Rejected",
+    "withdrawn": "Withdrawn",
+    "retired": "Retired"
+  },
+  "papers": [
+    {
+      "title": "Gender, Corruption, and Overdraft Access: Ownership versus Management",
+      "code": "",
+      "journal": "Gender, Work & Organization",
+      "status": "with_editor",
+      "round": 0,
+      "step": 2,
+      "since": "2026-12-10",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Why Do Firms Misrepresent ESG Performance? A Critical Survey of Greenwashing, Brownwashing, Greenhushing, and CSR Decoupling",
+      "code": "",
+      "journal": "Sustainable Futures",
+      "status": "under_review",
+      "round": 2,
+      "step": 3,
+      "since": "",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Bridging Financial and Gender Gaps: The Role of Inclusive Green Finance",
+      "code": "",
+      "journal": "Journal of International Development",
+      "status": "under_review",
+      "round": 0,
+      "step": 3,
+      "since": "",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Renewable Energy Adoption and Internal Capability Transformation: Evidence on Skills and Firm Performance",
+      "code": "",
+      "journal": "Renewable Energy",
+      "status": "with_editor",
+      "round": 0,
+      "step": 2,
+      "since": "",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Bank Crises: Recurring Perfect Storm or Rare Events",
+      "code": "",
+      "journal": "International Journal of Finance and Economics",
+      "status": "with_editor",
+      "round": 0,
+      "step": 2,
+      "since": "",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Does the Fit Make Sense? Reasonableness of Fit in Corporate Greenwashing Prediction?",
+      "code": "",
+      "journal": "Social Sciences and Humanities Open",
+      "status": "under_review",
+      "round": 2,
+      "step": 3,
+      "since": "2026-12-11",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Does ESG Performance Lead to Faster Efficient Financial Reporting?",
+      "code": "",
+      "journal": "International Journal of disclosure and governance",
+      "status": "with_editor",
+      "round": 0,
+      "step": 2,
+      "since": "",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Balancing Fintech Innovation and Systemic Risk: An Evolutionary Game Model of Regulatory Leverage",
+      "code": "",
+      "journal": "Cogent Economics & Finance",
+      "status": "under_review",
+      "round": 2,
+      "step": 3,
+      "since": "2026-12-18",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Trade policy uncertainty and islamic equity sector returns",
+      "code": "",
+      "journal": "Int. J. Islamic Middle East. Finance Manag",
+      "status": "technical_check",
+      "round": 0,
+      "step": 1,
+      "since": "",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "Demystifying the Black Box: Do Family Firms Protect Small Shareholders?",
+      "code": "",
+      "journal": "Global Business Review",
+      "status": "accepted",
+      "round": 0,
+      "step": 4,
+      "since": "2026-11-30",
+      "last_checked": "",
+      "past": []
+    },
+    {
+      "title": "What Do Lenders See? Disentangling Gender Signals from Organizational Substance in Credit Markets",
+      "code": "",
+      "journal": "",
+      "status": "retired",
+      "round": 0,
+      "step": 0,
+      "since": "",
+      "last_checked": "",
+      "past": []
+    }
+  ],
+  "projects": [
+    {
+      "title": "Banking Sector Resilience in the MENA Region: How Economic Freedom Shapes Islamic and Conventional Bank Stability",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Beyond Compliance: ESG as Reputational Capital, Marketing Synergies, and Firm Value",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Ethical Screening and Performance Cost: Evidence from Emerging Markets",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Female Management & Energy Effeciency",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "From Nature Dependence to Realized Risk: Ecosystem Deterioration and Firm Performance",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Green Capability Gap: Why Renewable Energy and Workforce Development Must Go Together in MENA",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Nature risk and UAE companies",
+      "code": "",
+      "phase": "Define",
+      "stage": 1,
+      "stages": 12,
+      "stage_name": "Scoping the question",
+      "status": "on hold",
+      "updated": "2026-12-18",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Once ethical, always ethical?",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Regime-Dependent Determinants of Systemic Banking Crises: Evidence from a Finite-Mixture Logit Model",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Something about islamic finance",
+      "code": "",
+      "phase": "Define",
+      "stage": 1,
+      "stages": 12,
+      "stage_name": "Scoping the question",
+      "status": "on hold",
+      "updated": "2026-12-17",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "The Macroeconomic Determinants of Equity Market Valuation: International Evidence from Price–Earnings Ratios",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Toy econometrics study",
+      "code": "",
+      "phase": "Released",
+      "stage": 12,
+      "stages": 12,
+      "stage_name": "Released",
+      "status": "complete",
+      "updated": "2026-12-17",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Toy econometrics study",
+      "code": "",
+      "phase": "Define",
+      "stage": 2,
+      "stages": 12,
+      "stage_name": "Literature review",
+      "status": "in progress",
+      "updated": "2026-12-17",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    },
+    {
+      "title": "Who manages the green transition? Female board leadership, climate transition shocks, and the market and accounting responses of US firms",
+      "code": "",
+      "phase": "Review",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": ""
+    }
+  ]
+}
