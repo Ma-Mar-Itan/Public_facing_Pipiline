@@ -185,24 +185,29 @@ article h2, .empty h2 { font-size: 17px; font-weight: 600; line-height: 1.35; te
 .empty p { margin-top: 6px; }
 
 /* Adding a task */
-.tools { display: flex; align-items: center; justify-content: end; gap: 12px; flex: 0 1 520px; min-width: 0; }
-#add, .buttons button { flex: none; min-height: 46px; padding: 0 18px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
-#add, .solid { background: var(--teal); color: white; }
-#add:hover, .solid:hover { background: #065e54; }
-#new-task { width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 24px; border: 0; border-radius: 16px; color: var(--ink); box-shadow: 0 24px 60px rgb(19 44 62 / .3); }
-#new-task::backdrop { background: rgb(19 44 62 / .5); }
-#new-task form { display: grid; gap: 16px; }
-#new-task h2 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
-#new-task label, #new-task legend { font-size: 14px; font-weight: 600; }
-#new-task fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.toolbar h1 { white-space: nowrap; }
+.tools { display: flex; align-items: center; justify-content: end; gap: 12px; flex: 0 1 640px; min-width: 0; }
+.add, .buttons button { flex: none; min-height: 46px; padding: 0 18px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+.solid { background: var(--teal); color: white; }
+.solid:hover { background: #065e54; }
+dialog { width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 24px; border: 0; border-radius: 16px; color: var(--ink); box-shadow: 0 24px 60px rgb(19 44 62 / .3); }
+dialog::backdrop { background: rgb(19 44 62 / .5); }
+dialog form { display: grid; gap: 16px; }
+dialog h2 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+dialog label, dialog legend { font-size: 14px; font-weight: 600; }
+dialog fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 #new-people { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 #new-people label { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 15px; border: 1px solid var(--edge); border-radius: 10px; cursor: pointer; }
 #new-people label:has(:checked) { background: var(--wash); border-color: #70b8ad; }
 #new-people input { width: 18px; height: 18px; margin: 0; accent-color: var(--teal); }
-#new-task textarea, #new-task select, #new-due { display: block; width: 100%; min-height: 46px; margin-top: 6px; padding: 10px 12px; font: inherit; font-size: 16px; font-weight: 400; color: inherit; background: white; border: 1px solid var(--edge); border-radius: 10px; }
-#new-task textarea { resize: vertical; }
+dialog textarea, dialog select, dialog input:not([type=checkbox]) { display: block; width: 100%; min-height: 46px; margin-top: 6px; padding: 10px 12px; font: inherit; font-size: 16px; font-weight: 400; color: inherit; background: white; border: 1px solid var(--edge); border-radius: 10px; }
+dialog textarea { resize: vertical; }
+dialog .website { position: absolute; left: -9999px; }
+dialog .problem { color: #a3242f; font-size: 14px; }
+.sent { display: grid; gap: 16px; }
+.sent[hidden], dialog form[hidden] { display: none; }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-.buttons button:not(.solid) { border: 1px solid var(--edge); }
+.add:not(.solid), .buttons button:not(.solid) { border: 1px solid var(--edge); }
 
 /* Submissions */
 .paper[open] { background: #f4faf9; }
@@ -404,7 +409,8 @@ article h2, .empty h2 { font-size: 17px; font-weight: 600; line-height: 1.35; te
   .wrap { width: auto; margin-inline: 16px; }
   .toolbar { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 10px; }
   .results { margin-top: 4px; font-size: 14px; }
-  .tools { flex: none; flex-direction: row-reverse; }
+  .tools { flex: none; flex-wrap: wrap; gap: 10px; }
+  .add { flex: 1; padding: 0 12px; }
   .find { width: 100%; max-width: none; }
   #find { font-size: 16px; }
   #filters { gap: 10px; }

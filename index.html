@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#132c3e">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Our research</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
@@ -47,7 +47,8 @@
       </div>
     </div>
     <div class="tools">
-    <button type="button" id="add" hidden>Add a task</button>
+    <button type="button" class="add solid" data-form="new-task" hidden>Add a task</button>
+    <button type="button" class="add" data-form="new-topic" hidden>Propose a topic</button>
     <label class="find">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
       <input id="find" type="search" aria-label="Search" autocomplete="off" spellcheck="false">
@@ -61,16 +62,40 @@
   </div>
   <noscript><p>This page needs JavaScript to show the papers. The raw data is in <a href="status.json">status.json</a>.</p></noscript>
 </main>
-<dialog id="new-task" aria-labelledby="new-title">
-  <form>
-    <h2 id="new-title">Add a task</h2>
-    <label>What needs doing?<textarea id="new-text" rows="3" maxlength="500" required></textarea></label>
+<dialog id="new-task" aria-labelledby="task-title">
+  <form data-kind="task">
+    <h2 id="task-title">Add a task</h2>
+    <label>What needs doing?<textarea name="text" rows="3" maxlength="500" required></textarea></label>
     <fieldset><legend>Who is it for?</legend><div id="new-people"></div></fieldset>
-    <label>Which paper is it about?<select id="new-paper"></select></label>
-    <label>When is it due?<input type="date" id="new-due"></label>
-    <p class="secondary">GitHub opens with your task filled in. Sign in there and press <strong>Create</strong>. Everyone can read it, so leave out private details.</p>
-    <div class="buttons"><button type="submit" class="solid">Continue to GitHub</button><button type="button" id="new-cancel">Cancel</button></div>
+    <label>Which paper is it about?<select name="paper" id="new-paper"></select></label>
+    <label>When is it due?<input type="date" name="due"></label>
+    <label class="website" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    <p class="secondary">No account needed. The task joins this page once it’s accepted, so leave out private details.</p>
+    <p class="problem" role="alert" hidden></p>
+    <div class="buttons"><button type="submit" class="solid">Add task</button><button type="button" class="close">Cancel</button></div>
   </form>
+  <div class="sent" role="status" hidden>
+    <h2>Sent</h2>
+    <p>Your task will appear on this page once it’s accepted.</p>
+    <div class="buttons"><button type="button" class="solid close">Done</button></div>
+  </div>
+</dialog>
+<dialog id="new-topic" aria-labelledby="topic-title">
+  <form data-kind="topic">
+    <h2 id="topic-title">Propose a topic</h2>
+    <label>What is the topic?<textarea name="text" rows="2" maxlength="300" required></textarea></label>
+    <label>Tell us more (optional)<textarea name="detail" rows="4" maxlength="1500"></textarea></label>
+    <label>Your name (optional)<input name="name" maxlength="80" autocomplete="name"></label>
+    <label class="website" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    <p class="secondary">No account needed. Your proposal and name aren’t shown on this page.</p>
+    <p class="problem" role="alert" hidden></p>
+    <div class="buttons"><button type="submit" class="solid">Send topic</button><button type="button" class="close">Cancel</button></div>
+  </form>
+  <div class="sent" role="status" hidden>
+    <h2>Sent</h2>
+    <p>Thank you. We’ll read your topic and decide on it.</p>
+    <div class="buttons"><button type="button" class="solid close">Done</button></div>
+  </div>
 </dialog>
 </body>
 </html>

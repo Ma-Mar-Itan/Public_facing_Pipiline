@@ -325,7 +325,7 @@
     $("heading").textContent = view.title;
     $("find").placeholder = view.search;
     $("find").setAttribute("aria-label", view.search);
-    $("add").hidden = !tasks || !data.add_task;
+    document.querySelectorAll(".add").forEach(function (b) { b.hidden = !tasks || !data.form; });
     $("filters").replaceChildren();
     $("phases").replaceChildren();
     $("phases").hidden = tab !== "pipeline" || !all.length;
@@ -376,12 +376,13 @@
     $("find").focus();
   });
 
-  // This page cannot save anything. The form opens a new issue on GitHub, filled in; the app reads it from there.
-  function openForm() {
+  // The forms send to the person's own Google script, which keeps each message until the app collects it.
+  function choices() {
     var people = $("new-people"), papers = $("new-paper");
     people.replaceChildren.apply(people, (data.people || []).map(function (name) {
       var box = el("input");
       box.type = "checkbox";
+      box.name = "people";
       box.value = name;
       return el("label", "", null, box, document.createTextNode(name));
     }));
@@ -392,18 +393,49 @@
       g[1].forEach(function (p) { group.appendChild(new Option(p.title, p.title)); });
       if (g[1].length) papers.appendChild(group);
     });
-    $("new-task").showModal();
   }
-  $("add").addEventListener("click", openForm);
-  $("new-cancel").addEventListener("click", function () { $("new-task").close(); });
-  $("new-task").querySelector("form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var names = Array.from($("new-people").querySelectorAll(":checked"), function (box) { return box.value; });
-    var lines = ["For: " + names.join(", "), "Paper: " + $("new-paper").value, "Due: " + $("new-due").value];
-    window.open(data.add_task + "?title=" + encodeURIComponent($("new-text").value.trim().replace(/\s+/g, " ")) +
-      "&body=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
-    $("new-task").close();
-    e.target.reset();
+  function randomId() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  document.querySelectorAll(".add").forEach(function (b) {
+    var box = $(b.dataset.form), form = box.querySelector("form"), sent = box.querySelector(".sent");
+    var send = form.querySelector("[type=submit]"), problem = form.querySelector(".problem"), label = send.textContent, id = "";
+    b.addEventListener("click", function () {
+      if (!sent.hidden || !id) {  // a new form; one that was closed half-way keeps what was written
+        form.reset();
+        if (form.dataset.kind === "task") choices();
+        id = randomId();
+      }
+      form.hidden = false;
+      sent.hidden = problem.hidden = true;
+      box.showModal();
+    });
+    box.querySelectorAll(".close").forEach(function (c) { c.addEventListener("click", function () { box.close(); }); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (send.disabled) return;
+      var values = new FormData(form), message = { id: id, kind: form.dataset.kind, people: values.getAll("people") };
+      values.forEach(function (v, k) { if (k !== "people") message[k] = v; });
+      send.disabled = true;
+      send.textContent = "Sending…";
+      problem.hidden = true;
+      // Plain text, because Google's scripts cannot answer the check a browser makes before sending JSON.
+      fetch(data.form, { method: "POST", body: JSON.stringify(message), headers: { "Content-Type": "text/plain;charset=utf-8" },
+        credentials: "omit", signal: AbortSignal.timeout(40000) })
+        .then(function (r) { return r.json(); })
+        .then(function (answer) {
+          if (!answer.ok) throw new Error(answer.error);
+          form.hidden = true;
+          sent.hidden = false;
+          sent.querySelector("button").focus();
+        })
+        .catch(function (error) {
+          problem.textContent = error.message === "full" ? "Too many messages are waiting right now. Try again in an hour." :
+            "It wasn’t sent. Check your connection and try again. What you wrote is still here.";
+          problem.hidden = false;
+        })
+        .finally(function () { send.disabled = false; send.textContent = label; });
+    });
   });
 
   fetch("status.json", { cache: "no-store" })
