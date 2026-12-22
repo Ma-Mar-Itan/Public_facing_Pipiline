@@ -1,6 +1,6 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T12:02:13+00:00",
+  "generated": "2026-12-22T12:07:17+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -71,13 +71,37 @@
   },
   "papers": [
     {
+      "title": "Balancing Fintech Innovation and Systemic Risk: An Evolutionary Game Model of Regulatory Leverage",
+      "code": "",
+      "journal": "Cogent Economics & Finance",
+      "status": "under_review",
+      "round": 3,
+      "step": 3,
+      "since": "2026-12-18",
+      "last_checked": "",
+      "past": [],
+      "note": ""
+    },
+    {
+      "title": "Does ESG Performance Lead to Faster Efficient Financial Reporting?",
+      "code": "",
+      "journal": "International Journal of disclosure and governance",
+      "status": "with_editor",
+      "round": 0,
+      "step": 2,
+      "since": "2026-12-22",
+      "last_checked": "",
+      "past": [],
+      "note": ""
+    },
+    {
       "title": "Does the Fit Make Sense? Reasonableness of Fit in Corporate Greenwashing Prediction?",
       "code": "",
-      "journal": "",
-      "status": "preparing",
-      "round": 0,
-      "step": 0,
-      "since": "2026-12-22",
+      "journal": "Social Sciences and Humanities Open",
+      "status": "under_review",
+      "round": 3,
+      "step": 3,
+      "since": "2026-12-08",
       "last_checked": "",
       "past": [],
       "note": ""
@@ -157,6 +181,20 @@
   ],
   "projects": [
     {
+      "title": "Banking Sector Resilience in the MENA Region: How Economic Freedom Shapes Islamic and Conventional Bank Stability",
+      "code": "",
+      "phase": "On hold",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "on hold",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": "",
+      "note": ""
+    },
+    {
       "title": "Beyond Compliance: ESG as Reputational Capital, Marketing Synergies, and Firm Value",
       "code": "",
       "phase": "Data collection",
@@ -183,6 +221,20 @@
       "deadline": "",
       "next_update": "",
       "note": "Waiting on Coauthors"
+    },
+    {
+      "title": "Ethics paper",
+      "code": "",
+      "phase": "Analysis",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": "",
+      "note": ""
     },
     {
       "title": "Green Capability Gap: Why Renewable Energy and Workforce Development Must Go Together in MENA",
