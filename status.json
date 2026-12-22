@@ -1,6 +1,6 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T11:52:06+00:00",
+  "generated": "2026-12-22T11:57:07+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -81,9 +81,63 @@
       "last_checked": "",
       "past": [],
       "note": ""
+    },
+    {
+      "title": "Demystifying the Black Box: Do Family Firms Protect Small Shareholders?",
+      "code": "",
+      "journal": "Global Business Review",
+      "status": "accepted",
+      "round": 0,
+      "step": 4,
+      "since": "2026-12-22",
+      "last_checked": "2026-12-22",
+      "past": [],
+      "note": ""
     }
   ],
   "projects": [
+    {
+      "title": "Beyond Compliance: ESG as Reputational Capital, Marketing Synergies, and Firm Value",
+      "code": "",
+      "phase": "Data collection",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": "2026-12-25",
+      "note": ""
+    },
+    {
+      "title": "Ethical Screening and Performance Cost: Evidence from Emerging Markets",
+      "code": "",
+      "phase": "On hold",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "on hold",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": "",
+      "note": "Waiting on Coauthors"
+    },
+    {
+      "title": "Green Capability Gap: Why Renewable Energy and Workforce Development Must Go Together in MENA",
+      "code": "",
+      "phase": "On hold",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "on hold",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": "",
+      "note": "Waiting on updates from coauthor"
+    },
     {
       "title": "Regime-Dependent Determinants of Systemic Banking Crises: Evidence from a Finite-Mixture Logit Model",
       "code": "",
