@@ -7,7 +7,6 @@
 
   // status -> what a student reads, badge colour, one plain sentence. Order is the order of the buttons.
   var STAGES = {
-    working_paper: ["Working paper", "blue", "We are working on this paper."],
     preparing: ["Getting ready", "", "We are preparing it for a journal."],
     technical_check: ["Just submitted", "blue", "The journal is checking the files before an editor reads it."],
     with_editor: ["With editor", "blue", "The editor is deciding what happens next."],
@@ -25,7 +24,7 @@
     "On hold": "Resting for a while", "Conceptualization": "Shaping the question",
     "Literature review": "Reading other papers", "Methodology": "Planning the tests",
     "Data collection": "Gathering and checking", "Analysis": "Running the tests",
-    "Writing": "Writing the paper", "Review": "Checking the draft", "Ready": "Ready to submit"
+    "Writing": "Writing the paper", "Review": "Checking the draft", "Ready": "Ready to submit", "Submitted": "With a journal"
   };
   var GOING = {
     "in progress": ["In progress", "blue"], "waiting for supervisor review": ["Waiting for supervisor", "amber"],
@@ -284,6 +283,15 @@
   function pipelineFilters(all, rows) {
     var inPhase = keep(rows, ["going"]), steps = [["", "All steps"]];
     data.phases.forEach(function (ph) {
+      if (ph.name === "Submitted") {  // those papers are on the first page
+        var go = el("button", "phase", null, el("span", "num", data.papers.length), el("span", "", ph.name),
+          el("span", "description", PHASES[ph.name]));
+        go.type = "button";
+        go.dataset.key = "phase-submitted";
+        go.addEventListener("click", function () { $("tab-tracker").click(); });
+        $("phases").appendChild(go);
+        return;
+      }
       var n = inPhase.filter(function (r) { return r.phase === ph.name; }).length;
       $("phases").appendChild(button("phase", "phase", ph.name, [
         el("span", "num", n), el("span", "", ph.name), el("span", "description", PHASES[ph.name] || "")
@@ -294,6 +302,7 @@
         steps.push([i, data.stage_names[i]]);
       }
     });
+    if (!all.length) return;
     filter("Status", "going", statusChoices(all, GOING), keep(rows, ["phase", "step"]));
     if (steps.length > 1) {
       filter("Step", "step", steps, keep(rows, ["going", "phase"]));
@@ -331,8 +340,8 @@
     document.querySelectorAll(".add").forEach(function (b) { b.hidden = !tasks || !data.form; });
     $("filters").replaceChildren();
     $("phases").replaceChildren();
-    $("phases").hidden = tab !== "pipeline" || !all.length;
-    if (all.length) view.filters(all, rows);
+    $("phases").hidden = tab !== "pipeline" || !(all.length || data.papers.length);
+    if (all.length || !$("phases").hidden) view.filters(all, rows);
 
     var shown = keep(rows, view.groups), list = $("papers");
     list.replaceChildren();

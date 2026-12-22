@@ -295,7 +295,7 @@ dialog .problem { color: #a3242f; font-size: 14px; }
 /* Research phases */
 #phases {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   padding: 10px;
   margin-bottom: 24px;
 }
@@ -306,7 +306,7 @@ dialog .problem { color: #a3242f; font-size: 14px; }
   flex-direction: column;
   padding: 10px 4px;
   border-radius: 9px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 /* On hold comes first and is not a step, so no line leaves it. */
@@ -348,6 +348,11 @@ dialog .problem { color: #a3242f; font-size: 14px; }
 .steps .past { color: var(--teal); }
 .steps .now { font-weight: 650; color: var(--ink); }
 
+@media (max-width: 1320px) {
+  .phase::after { display: none; }
+  #phases { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .phase { font-size: 14px; }
+}
 @media (max-width: 1120px) {
   .wrap { width: 94%; }
   .layout { gap: 18px; grid-template-columns: 184px minmax(0, 1fr); }
@@ -356,8 +361,7 @@ dialog .problem { color: #a3242f; font-size: 14px; }
   .tasks { --columns: minmax(0, 1fr) 100px 76px 122px; }
   .pipeline { --columns: minmax(0, 1fr) 110px 126px 158px; }
   .masthead { gap: 30px; }
-  .description, .phase::after { display: none; }
-  #phases { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .description { display: none; }
 }
 @media (max-width: 1000px) {
   .layout { display: block; }
