@@ -1,6 +1,6 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T11:07:51+00:00",
+  "generated": "2026-12-22T11:30:16+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -285,20 +285,6 @@
       "stage_name": "",
       "status": "in progress",
       "updated": "",
-      "priority": null,
-      "deadline": "",
-      "next_update": "",
-      "note": ""
-    },
-    {
-      "title": "Nature risk and UAE companies",
-      "code": "",
-      "phase": "Conceptualization",
-      "stage": 1,
-      "stages": 12,
-      "stage_name": "Scoping the question",
-      "status": "needs attention",
-      "updated": "2026-12-18",
       "priority": null,
       "deadline": "",
       "next_update": "",
