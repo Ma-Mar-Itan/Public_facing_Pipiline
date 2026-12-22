@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-22T14:59:03+00:00",
+  "generated": "2026-12-22T15:00:38+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -319,10 +319,22 @@
       "done": "",
       "paper": "",
       "where": ""
+    },
+    {
+      "id": "252349a2c75f6796e97add2e",
+      "waiting": true,
+      "task": "Tasks can be assigned to a specific person, this way when we eventually have 20+ active projects you can filter them by what needs your approval or revision",
+      "students": [
+        "Malek"
+      ],
+      "due": "",
+      "done": "",
+      "paper": "",
+      "where": ""
     }
   ],
   "topics": [],
-  "collected": "2026-12-22T14:58:29.583Z",
+  "collected": "2026-12-22T15:00:12.970Z",
   "people": [
     "Malek",
     "Dr. Mahmoud"
