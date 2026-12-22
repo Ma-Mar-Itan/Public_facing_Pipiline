@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-22T12:53:35+00:00",
+  "generated": "2026-12-22T12:55:37+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -319,10 +319,22 @@
       "done": "",
       "paper": "",
       "where": ""
+    },
+    {
+      "id": "c51ab8164fb53e945c360f89",
+      "waiting": true,
+      "task": "Testing",
+      "students": [
+        "Malek"
+      ],
+      "due": "",
+      "done": "",
+      "paper": "",
+      "where": ""
     }
   ],
   "topics": [],
-  "collected": "",
+  "collected": "2026-12-22T12:53:40.988Z",
   "people": [
     "Malek",
     "Dr. Mahmoud"
