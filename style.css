@@ -109,7 +109,7 @@ h1 { font-size: 34px; line-height: 1.2; font-weight: 650; letter-spacing: -.035e
 #find:focus { border-color: var(--teal); }
 .layout { display: grid; grid-template-columns: clamp(200px, 17vw, 246px) minmax(0, 1fr); gap: clamp(24px, 2.6vw, 44px); align-items: start; }
 #filters:empty { display: none; }
-#filters:empty + #papers { grid-column: 1/-1; }
+#filters:empty + .lists { grid-column: 1/-1; }
 .filter + .filter { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
 .filter h2 { padding: 10px 12px 12px; font-size: 16px; font-weight: 650; }
 .toggle { display: none; }
@@ -138,9 +138,9 @@ h1 { font-size: 34px; line-height: 1.2; font-weight: 650; letter-spacing: -.035e
 }
 
 /* The desktop column labels share each view's grid with the results. */
-#papers, #phases { background: white; border: 1px solid var(--line); border-radius: 14px; }
+#papers, #phases, #topics { background: white; border: 1px solid var(--line); border-radius: 14px; }
 .tracker { --columns: minmax(0, 1fr) 166px minmax(276px, 32%) 14px; }
-.tasks { --columns: minmax(0, 1fr) 128px 100px 144px; }
+.tasks { --columns: minmax(0, 1fr) 128px 116px 132px; }
 .pipeline { --columns: minmax(0, 1.5fr) minmax(124px, .75fr) minmax(140px, .86fr) minmax(176px, 1fr); }
 .columns, .row {
   display: grid;
@@ -182,6 +182,18 @@ article h2, .empty h2 { font-size: 17px; font-weight: 600; line-height: 1.35; te
 .state .secondary { font-size: 13px; }
 .empty { padding: 64px 16px; text-align: center; }
 .empty p { margin-top: 6px; }
+
+/* What this browser sent, and proposed topics */
+.lists { min-width: 0; }
+.own { display: flex; flex-wrap: wrap; column-gap: 18px; margin-bottom: -10px; font-size: 14px; }
+.own .problem { flex-basis: 100%; color: #a3242f; }
+.tasks .badge { white-space: normal; }
+#proposed { margin-top: 32px; }
+#proposed > h2 { margin-bottom: 12px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+#topics { --columns: minmax(0, 1fr) auto; }
+#topics article:first-child { border-top: 0; }
+.detail { margin-top: 4px; white-space: pre-line; color: var(--muted); font-size: 15px; }
+.delete { background: #a3242f; color: white; }
 
 /* Adding a task */
 .toolbar h1 { white-space: nowrap; }
@@ -356,7 +368,7 @@ dialog .problem { color: #a3242f; font-size: 14px; }
   .layout { gap: 18px; grid-template-columns: 184px minmax(0, 1fr); }
   .columns, .row { padding-inline: 16px; column-gap: 12px; }
   .tracker { --columns: minmax(0, 1fr) 155px 258px 12px; }
-  .tasks { --columns: minmax(0, 1fr) 100px 76px 122px; }
+  .tasks { --columns: minmax(0, 1fr) 100px 104px 104px; }
   .pipeline { --columns: minmax(0, 1fr) 110px 126px 158px; }
   .description { display: none; }
 }
@@ -417,9 +429,9 @@ dialog .problem { color: #a3242f; font-size: 14px; }
   .filter { flex: 1; }
   .toggle { height: 100%; min-width: 0; gap: 10px; font-size: 14px; }
   .toggle[aria-expanded=true] + .options { left: 0; width: 100%; }
-  #papers { background: none; border: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #papers, #topics { background: none; border: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .columns { display: none; }
-  #papers article, .empty { border: 1px solid var(--line); border-radius: 12px; background: white; }
+  #papers article, #topics article:nth-child(n), .empty { border: 1px solid var(--line); border-radius: 12px; background: white; }
   .row { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; }
   .identity, .job, .meaning, .track, .more { width: 100%; }
   .paper summary { position: relative; }

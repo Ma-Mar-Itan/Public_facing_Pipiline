@@ -155,6 +155,89 @@
     return card;
   }
 
+  // What this browser sent. The id is the only proof of who sent it, so it never leaves this list and the form;
+  // the page knows each one by a fingerprint of the id.
+  var mine = [];
+  try { mine = JSON.parse(localStorage.getItem("sent")) || []; } catch (e) { /* storage is off: it lasts until the page closes */ }
+  function save() { try { localStorage.setItem("sent", JSON.stringify(mine)); } catch (e) { /* as above */ } }
+  function owned(r) { return r.id && mine.find(function (m) { return m.shown === r.id; }); }
+  function onPage(m) { return (m.kind === "topic" ? data.topics : data.tasks).find(function (r) { return r.id === m.shown; }); }
+
+  // Once the app has read a change, the page is right again and what is kept here only proves who sent it.
+  function settle() {
+    data.tasks = data.tasks || [];
+    data.topics = data.topics || [];
+    mine = mine.filter(function (m) {
+      if ((data.collected || "") < m.sent) return true;
+      m.settled = true;
+      m.gone = false;
+      return !!onPage(m);
+    });
+    save();
+  }
+  function local(m) {
+    var v = m.values, at = data.papers.some(function (p) { return p.title === v.paper; }) ? "tracker" : "pipeline";
+    return m.kind === "topic" ? { id: m.shown, topic: v.text, detail: v.detail } :
+      { id: m.shown, waiting: m.waiting, task: v.text, students: v.people, due: v.due, done: v.done ? v.done_on : "",
+        paper: v.paper, where: v.paper ? at : "" };
+  }
+  function listed(kind) {
+    var rows = kind === "topic" ? data.topics : data.tasks;
+    var fresh = mine.filter(function (m) { return m.kind === kind && !m.settled; });
+    var added = fresh.filter(function (m) { return !m.gone && !onPage(m); }).map(local);
+    return added.concat(rows.map(function (r) {
+      var m = fresh.find(function (m) { return m.shown === r.id; });
+      return !m ? r : m.gone ? null : local(m);
+    }).filter(Boolean));
+  }
+  function send(message) {
+    // Plain text, because Google's scripts cannot answer the check a browser makes before sending JSON.
+    return fetch(data.form, { method: "POST", body: JSON.stringify(message), headers: { "Content-Type": "text/plain;charset=utf-8" },
+      credentials: "omit", signal: AbortSignal.timeout(40000) })
+      .then(function (r) { return r.json(); })
+      .then(function (answer) {
+        if (!answer.ok) throw new Error(answer.error);
+        return answer.sent || new Date().toISOString();
+      });
+  }
+  function why(error) {
+    return error.message === "full" ? "Too many messages are waiting right now. Try again in an hour." :
+      "It wasn’t sent. Check your connection and try again.";
+  }
+  function actions(r, kind) {
+    var m = data.form && owned(r);
+    if (!m) return null;
+    var box = el("div", "own"), name = r.task || r.topic, problem = el("p", "problem");
+    problem.setAttribute("role", "alert");
+    problem.hidden = true;
+    function action(label, act) {
+      var b = el("button", "plain", label);
+      b.type = "button";
+      b.dataset.key = label + r.id;
+      b.setAttribute("aria-label", label + ": " + name);
+      b.addEventListener("click", function () { act(b); });
+      box.appendChild(b);
+    }
+    if (kind === "task") action(r.done ? "Not done" : "Mark as done", function (b) {
+      var now = new Date(), values = { text: r.task, people: r.students, paper: r.paper, due: r.due, done: r.done ? "" : "yes",
+        done_on: new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) };
+      b.disabled = true;
+      send(Object.assign({ id: m.id, kind: kind }, values)).then(function (sent) {
+        Object.assign(m, { sent: sent, values: values, waiting: !!r.waiting, settled: false });
+        save();
+        render();
+      }).catch(function (error) { problem.textContent = why(error); problem.hidden = false; b.disabled = false; });
+    });
+    if (!r.done) action("Edit", function () { forms[kind](m, r); });
+    action("Delete", function () { forms.gone(m, r); });
+    box.appendChild(problem);
+    return box;
+  }
+  function topic(t) {
+    var words = el("div", "job", null, el("h2", "", t.topic), t.detail ? el("p", "detail", t.detail) : null, actions(t, "topic"));
+    return el("article", "row", null, words, badge("Waiting for approval", "amber"));
+  }
+
   function task(t) {
     var late = !t.done && t.due && daysTo(t.due) < 0;
     var job = el("div", "job", null, el("h2", "", t.task));
@@ -170,10 +253,12 @@
       });
       job.appendChild(see);
     }
+    var own = actions(t, "task");
+    if (own) job.appendChild(own);
     var people = el("div", "people", null, el("span", "sr-only", "Assigned to "));
     t.students.forEach(function (s) { people.appendChild(el("span", "initials", s)); });
     if (!t.students.length) people.appendChild(el("span", "", "Anyone"));
-    var state = t.done ? badge("Done", "green") : late ? badge("Late", "red") : badge("To do", "blue");
+    var state = t.done ? badge("Done", "green") : t.waiting ? badge("Waiting for approval", "amber") : late ? badge("Late", "red") : badge("To do", "blue");
     var date = t.done ? el("div", "date", null, el("span", "", "Done " + nice(t.done)),
       t.due ? el("span", "secondary", "Due " + nice(t.due)) : null) :
       expected("Due", t.due) || el("span", "secondary", "No due date");
@@ -244,7 +329,7 @@
     phase: function (r, v) { return r.phase === v; }, step: function (r, v) { return r.stage === v; },
     going: function (r, v) { return r.status === v; },
     who: function (r, v) { return v === ANY ? !r.students.length : r.students.indexOf(v) >= 0; },
-    state: function (r, v) { return (r.done ? "done" : "todo") === v; }
+    state: function (r, v) { return v === "waiting" ? !!r.waiting && !r.done : (r.done ? "done" : "todo") === v; }
   };
   function keep(rows, groups) {
     return rows.filter(function (r) {
@@ -272,7 +357,8 @@
     var who = [["", "All people"]].concat(names.sort().map(function (s) { return [s, s]; }));
     if (all.some(function (t) { return !t.students.length; })) who.push([ANY, "Anyone"]);
     filter("Assigned to", "who", who, keep(rows, ["state"]));
-    filter("Status", "state", [["", "All tasks"], ["todo", "To do", "blue"], ["done", "Done", "green"]], keep(rows, ["who"]));
+    filter("Status", "state", [["", "All tasks"], ["todo", "To do", "blue"]]
+      .concat(all.some(function (t) { return is.state(t, "waiting"); }) ? [["waiting", "Waiting for approval", "amber"]] : [], [["done", "Done", "green"]]), keep(rows, ["who"]));
   }
 
   function pipelineFilters(all, rows) {
@@ -320,7 +406,7 @@
     if (!data) return;
     var focused = document.activeElement.dataset.key;
     var view = views[tab], tasks = tab === "tasks", q = $("find").value.trim().toLowerCase();
-    var all = tab === "tracker" ? data.papers : tasks ? data.tasks || [] : data.projects;
+    var all = tab === "tracker" ? data.papers : tasks ? listed("task") : data.projects;
     var thing = tasks ? "task" : "paper";
     var rows = all.filter(function (r) {
       var fields = tasks ? [r.task, r.paper].concat(r.students) : [r.title, r.code, r.journal || ""];
@@ -355,9 +441,15 @@
           tasks ? "New tasks will appear here when they’re assigned." :
           "Papers will appear here when they’re added.")));
     }
+    if (tasks) {
+      var ideas = listed("topic").filter(function (t) { return (t.topic + " " + t.detail).toLowerCase().includes(q); });
+      $("topics").replaceChildren.apply($("topics"), ideas.map(topic));
+      $("topic-count").textContent = ideas.length;
+    }
+    $("proposed").hidden = !tasks || !ideas.length;
     if (focused) {
       var again = document.querySelector('[data-key="' + CSS.escape(focused) + '"]');
-      if (again && !again.offsetWidth) again = again.closest(".filter").querySelector(".toggle");
+      if (again && !again.offsetWidth && again.closest(".filter")) again = again.closest(".filter").querySelector(".toggle");
       if (again) again.focus({ preventScroll: true });
     }
   }
@@ -404,51 +496,94 @@
   function randomId() {
     return Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
-  document.querySelectorAll(".add").forEach(function (b) {
-    var box = $(b.dataset.form), form = box.querySelector("form"), sent = box.querySelector(".sent");
-    var send = form.querySelector("[type=submit]"), problem = form.querySelector(".problem"), label = send.textContent, id = "";
-    b.addEventListener("click", function () {
-      if (!sent.hidden || !id) {  // a new form; one that was closed half-way keeps what was written
-        form.reset();
-        if (form.dataset.kind === "task") choices();
-        id = randomId();
-      }
-      form.hidden = false;
-      sent.hidden = problem.hidden = true;
-      box.showModal();
+  function fingerprint(id) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(id)).then(function (hash) {
+      return Array.from(new Uint8Array(hash).slice(0, 12), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
     });
+  }
+  var EMAIL = /[^\s@<>()"']+@[^\s@<>()"']+\.[A-Za-z]{2,}/, PHONE = /\+?\d[\d\s().-]{7,}\d/g;
+  function personal(text) {
+    return EMAIL.test(text) || (text.match(PHONE) || []).some(function (n) { return n.replace(/\D/g, "").length >= 9; });
+  }
+  // forms.task(), forms.topic() open an empty form; with something this browser sent, they change it. forms.gone() deletes.
+  var forms = {};
+  document.querySelectorAll("dialog").forEach(function (box) {
+    var form = box.querySelector("form"), sent = box.querySelector(".sent"), kind = form.dataset.kind;
+    var button = form.querySelector("[type=submit]"), problem = form.querySelector(".problem"), title = form.querySelector("h2");
+    var words = [title.textContent, button.textContent], id = "", old = null, row = null;
+    function say(text) { problem.textContent = text; problem.hidden = false; }
+    function field(name, value) { form.elements[name].value = value || ""; }
+    function label() { return kind === "gone" ? "Delete" : old ? "Save changes" : words[1]; }
+    forms[kind] = function (m, r) {
+      if (m || old || !id || sent && !sent.hidden) {  // a new form that was closed half-way keeps what was written
+        form.reset();
+        if (kind === "task") choices();
+        id = m ? m.id : randomId();
+      }
+      old = m || null;
+      row = r;
+      if (kind === "gone") $("gone-what").textContent = "“" + (r.task || r.topic) + "” will leave this page for everyone.";
+      else {
+        title.textContent = m ? "Edit " + kind : words[0];
+        if (m) {
+          field("text", r.task || r.topic);
+          if (kind === "topic") { field("detail", r.detail); field("name", m.values.name); }
+          else {
+            field("paper", r.paper);
+            field("due", r.due);
+            form.querySelectorAll("[name=people]").forEach(function (p) { p.checked = r.students.includes(p.value); });
+          }
+        }
+      }
+      button.textContent = label();
+      form.hidden = false;
+      problem.hidden = true;
+      if (sent) sent.hidden = true;
+      box.showModal();
+    };
     box.querySelectorAll(".close").forEach(function (c) { c.addEventListener("click", function () { box.close(); }); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (send.disabled) return;
-      var values = new FormData(form), message = { id: id, kind: form.dataset.kind, people: values.getAll("people") };
-      values.forEach(function (v, k) { if (k !== "people") message[k] = v; });
-      send.disabled = true;
-      send.textContent = "Sending…";
+      if (button.disabled) return;
+      var given = new FormData(form), values = { people: given.getAll("people") }, was = old, shown = row, key = id;
+      given.forEach(function (v, k) { if (k !== "people") values[k] = v.trim(); });
+      if (personal((values.text || "") + " | " + (values.detail || ""))) {
+        return say("Leave out email addresses and phone numbers. Everyone can read this page.");
+      }
+      button.disabled = true;
+      button.textContent = "Sending…";
       problem.hidden = true;
-      // Plain text, because Google's scripts cannot answer the check a browser makes before sending JSON.
-      fetch(data.form, { method: "POST", body: JSON.stringify(message), headers: { "Content-Type": "text/plain;charset=utf-8" },
-        credentials: "omit", signal: AbortSignal.timeout(40000) })
-        .then(function (r) { return r.json(); })
-        .then(function (answer) {
-          if (!answer.ok) throw new Error(answer.error);
+      Promise.all([send(Object.assign({ id: key, kind: kind }, values)), fingerprint(key)])
+        .then(function (done) {
+          var m = was;
+          if (!m && !values.website) mine.push(m = { id: key, kind: kind, shown: done[1] });
+          if (m) {
+            m.sent = done[0];
+            m.settled = false;
+            if (kind === "gone") m.gone = true;
+            else { m.values = values; m.waiting = true; }
+          }
+          save();
+          if (!was) reset();  // a filter must not hide what was just sent
+          render();
+          if (!sent || was) return box.close();
           form.hidden = true;
           sent.hidden = false;
           sent.querySelector("button").focus();
         })
-        .catch(function (error) {
-          problem.textContent = error.message === "full" ? "Too many messages are waiting right now. Try again in an hour." :
-            "It wasn’t sent. Check your connection and try again. What you wrote is still here.";
-          problem.hidden = false;
-        })
-        .finally(function () { send.disabled = false; send.textContent = label; });
+        .catch(function (error) { say(why(error) + (kind === "gone" ? "" : " What you wrote is still here.")); })
+        .finally(function () { button.disabled = false; button.textContent = label(); });
     });
+  });
+  document.querySelectorAll(".add").forEach(function (b) {
+    b.addEventListener("click", function () { forms[b.dataset.kind](); });
   });
 
   fetch("status.json", { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       data = d;
+      settle();
       document.title = $("site-title").textContent = d.title || "MENA Finance and Governance Lab";
       $("updated").textContent = "Updated " + new Date(d.generated).toLocaleString("en-GB",
         { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
