@@ -579,15 +579,29 @@
     b.addEventListener("click", function () { forms[b.dataset.kind](); });
   });
 
-  fetch("status.json", { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  function load() {  // the changing address gets past copies that GitHub's servers keep for some minutes
+    return fetch("status.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function show(d) {
+    data = d;
+    settle();
+    document.title = $("site-title").textContent = d.title || "MENA Finance and Governance Lab";
+    $("updated").textContent = "Updated " + new Date(d.generated).toLocaleString("en-GB",
+      { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    $("updated").title = "Last updated " + new Date(d.generated).toLocaleString("en-GB");
+  }
+  function news() {
+    if (!data || document.hidden || document.querySelector("dialog[open], .own button:disabled")) return;
+    load().then(function (d) {
+      if (new Date(d.generated) <= new Date(data.generated) || document.querySelector("dialog[open], .own button:disabled")) return;
+      show(d);
+      render();
+    }).catch(function () { /* offline: what is on the page stays, and the next turn tries again */ });
+  }
+  load()
     .then(function (d) {
-      data = d;
-      settle();
-      document.title = $("site-title").textContent = d.title || "MENA Finance and Governance Lab";
-      $("updated").textContent = "Updated " + new Date(d.generated).toLocaleString("en-GB",
-        { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-      $("updated").title = "Last updated " + new Date(d.generated).toLocaleString("en-GB");
+      show(d);
       var code = new URLSearchParams(location.search).get("code");
       if (code) {
         $("find").value = code;
@@ -596,6 +610,8 @@
       }
       $("find").addEventListener("input", render);
       render();
+      setInterval(news, 30000);
+      document.addEventListener("visibilitychange", news);
     })
     .catch(function () { $("shown").textContent = "The papers could not be loaded. Try again later."; });
 })();
