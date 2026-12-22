@@ -301,7 +301,7 @@
     tracker: { title: "Journal submissions", search: "Search by title, code or journal",
       groups: ["stage", "round"], filters: trackerFilters, draw: paper,
       columns: ["Paper & journal", "Status", "Journal progress"] },
-    tasks: { title: "Student tasks", search: "Search tasks, papers or initials",
+    tasks: { title: "Tasks needed", search: "Search tasks, papers or initials",
       groups: ["who", "state"], filters: taskFilters, draw: task,
       columns: ["Task & paper", "Assigned to", "Status", "Due date"] },
     pipeline: { title: "Research pipeline", search: "Search by title or project code",
