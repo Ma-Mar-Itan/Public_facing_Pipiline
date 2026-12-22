@@ -1,6 +1,6 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T11:47:05+00:00",
+  "generated": "2026-12-22T11:52:06+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -69,12 +69,25 @@
     "withdrawn": "Withdrawn",
     "retired": "Retired"
   },
-  "papers": [],
+  "papers": [
+    {
+      "title": "Gender, Corruption, and Overdraft Access: Ownership versus Management",
+      "code": "",
+      "journal": "World Development",
+      "status": "technical_check",
+      "round": 0,
+      "step": 1,
+      "since": "2026-12-22",
+      "last_checked": "",
+      "past": [],
+      "note": ""
+    }
+  ],
   "projects": [
     {
       "title": "Regime-Dependent Determinants of Systemic Banking Crises: Evidence from a Finite-Mixture Logit Model",
       "code": "",
-      "phase": "Writing",
+      "phase": "Analysis",
       "stage": null,
       "stages": 12,
       "stage_name": "",
@@ -82,7 +95,7 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": "",
+      "next_update": "2026-12-24",
       "note": ""
     }
   ],
