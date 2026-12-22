@@ -1,6 +1,6 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T12:07:17+00:00",
+  "generated": "2026-12-22T12:12:20+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -233,8 +233,22 @@
       "updated": "",
       "priority": null,
       "deadline": "",
-      "next_update": "",
+      "next_update": "2026-12-24",
       "note": ""
+    },
+    {
+      "title": "Female Management & Energy Effeciency",
+      "code": "",
+      "phase": "On hold",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "on hold",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": "",
+      "note": "Needs rewriting"
     },
     {
       "title": "Green Capability Gap: Why Renewable Energy and Workforce Development Must Go Together in MENA",
@@ -276,6 +290,20 @@
       "priority": null,
       "deadline": "",
       "next_update": "",
+      "note": ""
+    },
+    {
+      "title": "UAE & Nature dependence",
+      "code": "",
+      "phase": "Conceptualization",
+      "stage": null,
+      "stages": 12,
+      "stage_name": "",
+      "status": "in progress",
+      "updated": "",
+      "priority": null,
+      "deadline": "",
+      "next_update": "2026-12-24",
       "note": ""
     }
   ],
