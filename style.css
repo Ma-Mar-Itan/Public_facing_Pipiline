@@ -64,6 +64,9 @@ header { background: var(--nav); color: white; }
 .masthead, .brand, nav, nav button, .stamp, .toolbar, .results { display: flex; align-items: center; }
 .masthead { flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-top: 13px; }
 .brand { gap: 10px; font-size: 22px; line-height: 1.25; letter-spacing: -.02em; font-weight: 650; min-width: 0; }
+.brand { color: white; text-decoration: none; }
+.brand:hover > span { text-decoration: underline; text-underline-offset: 4px; }
+.brand:focus-visible { outline-color: white; }
 .brand small { display: block; color: var(--on-nav); font-size: 14px; font-weight: 600; letter-spacing: 0; }
 #site-title { overflow-wrap: anywhere; }
 /* The menu is a row of folder tabs; the open one runs into the page below. */
