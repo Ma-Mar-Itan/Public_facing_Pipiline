@@ -1,6 +1,6 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T11:37:05+00:00",
+  "generated": "2026-12-22T11:38:12+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -54,6 +54,7 @@
     "12": "Ready to submit"
   },
   "statuses": {
+    "working_paper": "Working paper",
     "preparing": "Not submitted",
     "technical_check": "Technical check",
     "with_editor": "With editor",

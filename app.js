@@ -7,6 +7,7 @@
 
   // status -> what a student reads, badge colour, one plain sentence. Order is the order of the buttons.
   var STAGES = {
+    working_paper: ["Working paper", "blue", "We are working on this paper."],
     preparing: ["Getting ready", "", "We are preparing it for a journal."],
     technical_check: ["Just submitted", "blue", "The journal is checking the files before an editor reads it."],
     with_editor: ["With editor", "blue", "The editor is deciding what happens next."],
