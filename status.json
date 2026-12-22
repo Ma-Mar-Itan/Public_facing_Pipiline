@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-22T15:00:38+00:00",
+  "generated": "2026-12-22T15:06:12+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -70,6 +70,18 @@
     "retired": "Retired"
   },
   "papers": [
+    {
+      "title": "Banking Sector Resilience in the MENA Region: How Economic Freedom Shapes Islamic and Conventional Bank Stability",
+      "code": "",
+      "journal": "Borsa Istanbul Review",
+      "status": "technical_check",
+      "round": 0,
+      "step": 1,
+      "since": "2026-12-22",
+      "last_checked": "",
+      "past": [],
+      "note": ""
+    },
     {
       "title": "Balancing Fintech Innovation and Systemic Risk: An Evolutionary Game Model of Regulatory Leverage",
       "code": "",
@@ -180,20 +192,6 @@
     }
   ],
   "projects": [
-    {
-      "title": "Banking Sector Resilience in the MENA Region: How Economic Freedom Shapes Islamic and Conventional Bank Stability",
-      "code": "",
-      "phase": "On hold",
-      "stage": null,
-      "stages": 12,
-      "stage_name": "",
-      "status": "on hold",
-      "updated": "",
-      "priority": null,
-      "deadline": "",
-      "next_update": "",
-      "note": ""
-    },
     {
       "title": "Beyond Compliance: ESG as Reputational Capital, Marketing Synergies, and Firm Value",
       "code": "",
