@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-22T15:12:08+00:00",
+  "generated": "2026-12-22T15:13:18+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -314,6 +314,16 @@
       "done": "",
       "paper": "",
       "where": ""
+    },
+    {
+      "task": "Dr. needs to approve the UAE website design & take a decision regarding the domain name.",
+      "students": [
+        "Dr. Mahmoud"
+      ],
+      "due": "",
+      "done": "",
+      "paper": "UAE & Nature dependence",
+      "where": "pipeline"
     },
     {
       "id": "252349a2c75f6796e97add2e",
