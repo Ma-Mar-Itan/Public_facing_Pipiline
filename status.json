@@ -1,6 +1,6 @@
 {
   "title": "Our research",
-  "generated": "2026-12-22T08:45:31+00:00",
+  "generated": "2026-12-22T08:48:05+00:00",
   "phases": [
     {
       "name": "Define",
@@ -297,19 +297,6 @@
       "next_update": ""
     },
     {
-      "title": "Something about islamic finance",
-      "code": "",
-      "phase": "Define",
-      "stage": 1,
-      "stages": 12,
-      "stage_name": "Scoping the question",
-      "status": "on hold",
-      "updated": "2026-12-17",
-      "priority": null,
-      "deadline": "",
-      "next_update": ""
-    },
-    {
       "title": "The Macroeconomic Determinants of Equity Market Valuation: International Evidence from Price–Earnings Ratios",
       "code": "",
       "phase": "Review",
@@ -318,32 +305,6 @@
       "stage_name": "",
       "status": "in progress",
       "updated": "",
-      "priority": null,
-      "deadline": "",
-      "next_update": ""
-    },
-    {
-      "title": "Toy econometrics study",
-      "code": "",
-      "phase": "Released",
-      "stage": 12,
-      "stages": 12,
-      "stage_name": "Released",
-      "status": "complete",
-      "updated": "2026-12-17",
-      "priority": null,
-      "deadline": "",
-      "next_update": ""
-    },
-    {
-      "title": "Toy econometrics study",
-      "code": "",
-      "phase": "Define",
-      "stage": 2,
-      "stages": 12,
-      "stage_name": "Literature review",
-      "status": "in progress",
-      "updated": "2026-12-17",
       "priority": null,
       "deadline": "",
       "next_update": ""
