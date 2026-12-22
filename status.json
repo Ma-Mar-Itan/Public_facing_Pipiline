@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-22T15:09:39+00:00",
+  "generated": "2026-12-22T15:12:08+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -70,6 +70,18 @@
     "retired": "Retired"
   },
   "papers": [
+    {
+      "title": "Beyond Compliance: ESG as Reputational Capital, Marketing Synergies, and Firm Value",
+      "code": "",
+      "journal": "Business ethics the environment and responsibility",
+      "status": "technical_check",
+      "round": 0,
+      "step": 1,
+      "since": "2026-12-22",
+      "last_checked": "",
+      "past": [],
+      "note": ""
+    },
     {
       "title": "Banking Sector Resilience in the MENA Region: How Economic Freedom Shapes Islamic and Conventional Bank Stability",
       "code": "",
@@ -192,20 +204,6 @@
     }
   ],
   "projects": [
-    {
-      "title": "Beyond Compliance: ESG as Reputational Capital, Marketing Synergies, and Firm Value",
-      "code": "",
-      "phase": "Data collection",
-      "stage": null,
-      "stages": 12,
-      "stage_name": "",
-      "status": "in progress",
-      "updated": "",
-      "priority": null,
-      "deadline": "",
-      "next_update": "2026-12-25",
-      "note": ""
-    },
     {
       "title": "Ethical Screening and Performance Cost: Evidence from Emerging Markets",
       "code": "",
