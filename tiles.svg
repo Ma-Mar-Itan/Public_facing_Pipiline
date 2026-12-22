@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24">
+  <!-- Star-and-cross tilework; repeats sideways. -->
+  <path fill="#072c30" d="M0 0h48v24H0z"/>
+  <path fill="#5cc9b8" d="M3.51 3.51h16.98v16.98h-16.98zM12 0l12 12-12 12-12-12z"/><path fill="#0a3d42" d="M7.755 7.755h8.49v8.49h-8.49zM12 6l6 6-6 6-6-6z"/>
+  <path fill="#e9b44c" d="M27.51 3.51h16.98v16.98h-16.98zM36 0l12 12-12 12-12-12z"/><path fill="#0a3d42" d="M31.755 7.755h8.49v8.49h-8.49zM36 6l6 6-6 6-6-6z"/>
+</svg>

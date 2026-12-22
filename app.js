@@ -7,11 +7,11 @@
 
   // status -> what a student reads, badge colour, one plain sentence. Order is the order of the buttons.
   var STAGES = {
-    preparing: ["Getting ready", "", "We are preparing it for a journal."],
-    technical_check: ["Just submitted", "blue", "The journal is checking the files before an editor reads it."],
+    preparing: ["Not submitted", "", "We are preparing it for a journal."],
+    technical_check: ["Technical check", "blue", "The journal is checking the files before an editor reads it."],
     with_editor: ["With editor", "blue", "The editor is deciding what happens next."],
     under_review: ["Under review", "blue", "Reviewers are checking the paper and preparing their comments."],
-    revise: ["Being revised", "amber", "The reviewers asked for changes and we are making them."],
+    revise: ["Revising", "amber", "The reviewers asked for changes and we are making them."],
     rejected: ["Rejected", "red", "We’re choosing a new journal."],
     accepted: ["Accepted", "green", "The journal has agreed to publish it."],
     published: ["Published", "green", "The paper is now available to read."],
@@ -24,7 +24,7 @@
     "On hold": "Resting for a while", "Conceptualization": "Shaping the question",
     "Literature review": "Reading other papers", "Methodology": "Planning the tests",
     "Data collection": "Gathering and checking", "Analysis": "Running the tests",
-    "Writing": "Writing the paper", "Review": "Checking the draft", "Ready": "Ready to submit", "Submitted": "With a journal"
+    "Writing": "Drafting the text", "Review": "Checking the draft", "Ready": "Ready to submit", "Submitted": "With a journal"
   };
   var GOING = {
     "in progress": ["In progress", "blue"], "waiting for supervisor review": ["Waiting for supervisor", "amber"],
@@ -85,19 +85,14 @@
     var state = el("div", "state", null, badge(s[0] + (p.round ? " · R" + p.round : ""), s[1]),
       p.since ? el("span", "secondary", "Since " + nice(p.since)) : null);
     var ago = p.last_checked ? -daysTo(p.last_checked) : null;
-    if (ago !== null) state.appendChild(el("span", "secondary", ago <= 0 ? "Checked today" : "Checked " + count(ago, "day") + " ago"));
+    if (ago !== null || active) state.appendChild(el("span", "secondary",
+      ago === null ? "Not checked yet" : ago <= 0 ? "Checked today" : "Checked " + count(ago, "day") + " ago"));
     var who = identity(p, p.journal);
     if (p.past.length) who.appendChild(el("p", "secondary tried", "Tried before: " + p.past.map(function (h) { return h.journal; }).join(", ")));
     var content = [who, state,
       active ? progress(p, s[1]) : el("p", "meaning", s[2])];
     var info = el("div", "info");
     if (active) info.appendChild(el("p", "", s[2]));
-    if (p.last_checked) {
-      info.appendChild(el("p", "secondary", "Last checked " + nice(p.last_checked) +
-        " (" + (ago <= 0 ? "today" : count(ago, "day") + " ago") + ")"));
-    } else if (active) {
-      info.appendChild(el("p", "secondary", "Not checked yet"));
-    }
     if (p.past.length) {
       var history = el("ul", "history");
       p.past.forEach(function (h) {
@@ -310,13 +305,13 @@
   }
 
   var views = {
-    tracker: { title: "Journal submissions", search: "Search by title, code or journal",
+    tracker: { title: "Submission tracker", search: "Search by title, code or journal",
       groups: ["stage", "round"], filters: trackerFilters, draw: paper,
       columns: ["Paper & journal", "Status", "Journal progress"] },
     tasks: { title: "Tasks needed", search: "Search tasks",
       groups: ["who", "state"], filters: taskFilters, draw: task,
       columns: ["Task & paper", "Assigned to", "Status", "Due date"] },
-    pipeline: { title: "Research pipeline", search: "Search by title or project code",
+    pipeline: { title: "Pipeline", search: "Search by title or project code",
       groups: ["phase", "step", "going"], filters: pipelineFilters, draw: project,
       columns: ["Paper", "Status", "Phase", "Key dates"] }
   };
@@ -454,7 +449,7 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       data = d;
-      document.title = $("site-title").textContent = d.title || "Our research";
+      document.title = $("site-title").textContent = d.title || "MENA Finance and Governance Lab";
       $("updated").textContent = "Updated " + new Date(d.generated).toLocaleString("en-GB",
         { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       $("updated").title = "Last updated " + new Date(d.generated).toLocaleString("en-GB");
