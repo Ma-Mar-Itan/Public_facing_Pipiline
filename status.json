@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-24T10:26:54+00:00",
+  "generated": "2026-12-24T10:54:54+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -149,18 +149,6 @@
       "journal": "Journal of International Development",
       "status": "under_review",
       "round": 0,
-      "step": 3,
-      "since": "2026-12-22",
-      "last_checked": "2026-12-24",
-      "past": [],
-      "note": ""
-    },
-    {
-      "title": "The Predictability Puzzle in Corporate Greenwashing: Local Structure and Weak Aggregate Fit.",
-      "code": "",
-      "journal": "Sustainable Futures",
-      "status": "under_review",
-      "round": 2,
       "step": 3,
       "since": "2026-12-22",
       "last_checked": "2026-12-24",
