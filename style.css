@@ -480,8 +480,12 @@ dialog .problem { color: #a3242f; font-size: 14px; }
   #find { font-size: 16px; }
   #who { margin-bottom: 14px; }
   #counts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
-  .count { padding: 9px 11px 10px; font-size: 13px; }
-  .count b { font-size: 23px; }
+  .count { min-height: 87px; padding: 10px 12px; font-size: 13.5px; border-radius: 14px; }
+  .count b { font-size: 25px; }
+  .count:active { background: var(--tint); }
+  /* "All papers" takes the room left over, so the last row is always full. */
+  .count:first-child:nth-last-child(3n+2) { grid-column: span 2; }
+  .count:first-child:nth-last-child(3n+1) { grid-column: 1/-1; display: flex; align-items: baseline; gap: 9px; min-height: 0; font-size: 15px; }
   .item, .fold, .foot, .about, .road { padding-inline: 16px; }
   .group { margin-inline: 4px; }
 
@@ -493,4 +497,5 @@ dialog .problem { color: #a3242f; font-size: 14px; }
   nav.adds { grid-template-columns: repeat(3, 1fr) 90px; }
   .toolbar h1 { font-size: 26px; }
   #who button { padding: 0 9px; }
+  .count { padding-inline: 9px; font-size: 13px; }
 }
