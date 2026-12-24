@@ -407,11 +407,15 @@
   }
 
   function trackerFilters(all, rows) {
-    filter("Status", "stage", statusChoices(all, STAGES), keep(rows, ["round"]));
+    var inRound = keep(rows, ["round"]);
+    statusChoices(all, STAGES).forEach(function (c) {
+      var n = c[0] ? inRound.filter(function (r) { return r.status === c[0]; }).length : inRound.length;
+      $("counts").appendChild(button("count " + (c[2] || ""), "stage", c[0], [el("b", "", n), el("span", "", c[0] ? c[1] : "All papers")]));
+    });
     var top = Math.max.apply(null, all.map(function (r) { return r.round; }));
     var rounds = [["", "All rounds"]];
     for (var r = 0; r <= top; r++) rounds.push([r, roundName(r)]);
-    filter("Round", "round", rounds, keep(rows, ["stage"]));
+    if (top) filter("Round", "round", rounds, keep(rows, ["stage"]));
   }
 
   function pipelineFilters(all, rows) {
@@ -478,10 +482,11 @@
     document.querySelector("nav").classList.toggle("adds", !!data.form);
     $("filters").replaceChildren();
     $("phases").replaceChildren();
+    $("counts").replaceChildren();
     $("place").replaceChildren();
     $("who").hidden = !tasks || !!one;
     if (one) {
-      $("phases").hidden = $("clear").hidden = $("proposed").hidden = true;
+      $("counts").hidden = $("phases").hidden = $("clear").hidden = $("proposed").hidden = true;
       $("shown").textContent = tab === "tracker" ? stage(one)[0] + " · " + one.journal : where(one);
       var step = tab === "tracker" ? active(one) && one.step : stepOf(one);
       if (step) $("place").appendChild(bar(step, tab === "tracker" ? TRACK.length : steps().length));
@@ -496,13 +501,15 @@
       var fields = tasks ? [r.task, r.paper].concat(r.students) : [r.title, r.code, r.journal || ""];
       return fields.join(" ").toLowerCase().includes(q) && (!tasks || !who || r.students.includes(who));
     });
+    $("counts").hidden = tab !== "tracker" || !all.length;
     $("phases").hidden = tab !== "pipeline" || !(all.length || data.papers.length);
     if (all.length || !$("phases").hidden) view.filters(all, rows);
 
     var shown = keep(rows, view.groups), list = $("papers");
     list.className = tab;
     $("shown").textContent = (shown.length === all.length ? "" : shown.length + " of ") + count(all.length, thing);
-    $("clear").hidden = !q && view.groups.every(function (g) { return pick[g] === ""; });
+    // The counts have their own "All papers", and a line appearing above them would move them under the finger.
+    $("clear").hidden = !q && view.groups.every(function (g) { return pick[g] === "" || g === "stage"; });
     list.replaceChildren.apply(list, shown.length ? view.draw(shown, !!q) : [el("div", "empty", null,
       el("h2", "", all.length ? "No matching " + thing + "s" : "No " + thing + "s yet"),
       el("p", "secondary", all.length ? "Try another person or another word." :
