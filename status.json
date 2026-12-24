@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-24T10:24:59+00:00",
+  "generated": "2026-12-24T10:26:54+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -108,14 +108,14 @@
       "note": ""
     },
     {
-      "title": "Does the Fit Make Sense? Reasonableness of Fit in Corporate Greenwashing Prediction?",
+      "title": "The Predictability Puzzle in Corporate Greenwashing: Local Structure and Weak Aggregate Fit",
       "code": "",
       "journal": "Social Sciences and Humanities Open",
-      "status": "under_review",
-      "round": 3,
-      "step": 3,
-      "since": "2026-12-08",
-      "last_checked": "",
+      "status": "decision",
+      "round": 0,
+      "step": 4,
+      "since": "2026-12-24",
+      "last_checked": "2026-12-24",
       "past": [],
       "note": ""
     },
