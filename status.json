@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-24T11:13:34+00:00",
+  "generated": "2026-12-24T12:07:44+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -335,6 +335,16 @@
       "done": "",
       "paper": "Regime-Dependent Determinants of Systemic Banking Crises: Evidence from a Finite-Mixture Logit Model",
       "where": "pipeline"
+    },
+    {
+      "task": "Replicate results for UAE paper",
+      "students": [
+        "Malek"
+      ],
+      "due": "",
+      "done": "",
+      "paper": "",
+      "where": ""
     }
   ],
   "topics": [],
