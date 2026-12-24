@@ -2,8 +2,11 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var data = null, tab = "tracker", open = {};
-  var pick = { stage: "", round: "", phase: "", step: "", going: "", who: "", state: "" };
+  var data = null, tab = "tracker";
+  // The project that is open, as {tab, title}; the page it was opened from; and how far down that page was.
+  var at = null, from = null, down = 0;
+  var who = kept("tasks-for") || "", shut = kept("closed") || {}, finished = {};
+  var pick = { stage: "", round: "", phase: "", step: "", going: "" };
 
   // status -> what a student reads, badge colour, one plain sentence. Order is the order of the buttons.
   var STAGES = {
@@ -18,7 +21,8 @@
     withdrawn: ["Withdrawn", "", "We took it back from the journal."],
     retired: ["Retired", "", "We have stopped working on this paper."]
   };
-  var ANY = "*";  // the "who" filter for tasks that anyone can take
+  var WITH = [["With a journal", ["technical_check", "with_editor", "under_review", "revise"]], ["Choosing a journal", ["rejected", "preparing"]],
+    ["Accepted and published", ["accepted", "published"]], ["No longer sent", ["withdrawn", "retired"]]];
   var TRACK = ["Checks", "Editor", "Reviewers", "Decision"];
   var PHASES = {
     "On hold": "Resting for a while", "Conceptualization": "Shaping the question",
@@ -36,6 +40,10 @@
     "Repeating a published result to check our setup.", "Running the main tests.",
     "Testing whether the result still holds when we change the setup.", "Checking the work before it is written up.",
     "Writing the paper.", "Finished and ready to send to a journal."];
+
+  // What this browser remembers for its reader. With storage off, it lasts until the page closes.
+  function kept(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  function keepFor(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* as above */ } }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -60,13 +68,104 @@
     return el("span", "badge " + colour, label);
   }
 
-  function identity(p, subtitle) {
-    return el("div", "identity", null, el("h2", "", p.title),
-      subtitle ? el("p", "secondary", subtitle) : null,
-      p.note ? el("p", "note", p.note) : null,
-      p.code ? el("span", "code", p.code) : null);
+  function press(cls, act) {
+    var b = el.apply(null, ["button", cls, null].concat(Array.prototype.slice.call(arguments, 2)));
+    b.type = "button";
+    b.addEventListener("click", function () { act(b); });
+    return b;
+  }
+  function line(parts) {  // [words, colour] pieces with a dot between them
+    var n = el("span", "sub");
+    parts.filter(function (x) { return x && x[0]; }).forEach(function (x, i) {
+      if (i) n.append(" · ");
+      n.appendChild(el("span", x[1] || "", x[0]));
+    });
+    return n;
+  }
+  function bar(now, total) {
+    var n = el("span", "bar");
+    n.setAttribute("aria-hidden", "true");
+    for (var i = 1; i <= total; i++) n.appendChild(el("i", i < now ? "past" : i === now ? "now" : ""));
+    return n;
   }
 
+  // The steps a project goes through. On hold is a rest, not a step, and Submitted belongs to the tracker.
+  function steps() { return data.phases.map(function (p) { return p.name; }).filter(function (n) { return n !== "On hold" && n !== "Submitted"; }); }
+  function stepOf(p) { return steps().indexOf(p.phase) + 1; }
+  function where(p) { return p.phase + (stepOf(p) ? ", step " + stepOf(p) + " of " + steps().length : ""); }
+  function active(p) { return WITH[0][1].includes(p.status); }
+  function said(p) { var s = stage(p); return [s[0] + (p.round ? " · R" + p.round : ""), "tone " + s[1]]; }
+
+  function paper(p) {
+    return press("item", function () { visit("tracker", p.title); }, el("b", "", p.title), line([said(p), [p.journal]]),
+      active(p) ? bar(p.step, TRACK.length) : null);
+  }
+  function project(p) {
+    var g = going(p), late = p.next_update && daysTo(p.next_update) < 0;
+    return press("item", function () { visit("pipeline", p.title); }, el("b", "", p.title),
+      line([["red", "amber"].includes(g[1]) ? [g[0], "tone " + g[1]] : null, [where(p)],
+        p.next_update ? [(late ? "Update was due " : "Next update ") + nice(p.next_update), late ? "late" : ""] : null]),
+      stepOf(p) ? bar(stepOf(p), steps().length) : null);
+  }
+  function group(rows, name) {
+    return el("section", "", null, name ? el("h2", "group", name) : null, el.apply(null, ["div", "card", null].concat(rows)));
+  }
+
+  function left(when) {
+    var n = daysTo(when);
+    return n === 0 ? "today" : n > 0 ? count(n, "day") + " left" : count(-n, "day") + " late";
+  }
+  function facts(rows) {
+    var list = el("dl", "facts");
+    rows.forEach(function (f) {
+      if (f && f[1]) list.appendChild(el("div", "", null, el("dt", "", f[0]), el("dd", f[2] || "", f[1])));
+    });
+    return list;
+  }
+  function when(name, date) { return date && [name, nice(date) + ", " + left(date), daysTo(date) < 0 ? "late" : ""]; }
+
+  // One project's own page: where it is, what is known about it, and its tasks on the step each belongs to.
+  function detail(p) {
+    var mineNow = listed("task").filter(function (t) { return t.paper === p.title; }).sort(byDue), card = el("div", "card about");
+    if (p.note) card.appendChild(el("p", "note", p.note));
+    if (at.tab === "tracker") {
+      var ago = p.last_checked ? -daysTo(p.last_checked) : null;
+      if (active(p)) card.appendChild(progress(p, stage(p)[1]));
+      card.append(el("p", "", stage(p)[2]), facts([["Journal", p.journal], ["Status", said(p)[0], said(p)[1]], ["Since", p.since && nice(p.since)],
+        (p.last_checked || active(p)) && ["Last checked", ago === null ? "Not checked yet" : ago <= 0 ? "Today" : count(ago, "day") + " ago"],
+        ["Code", p.code]]));
+      if (p.past.length) card.append(el("h2", "", "Tried before"), facts(p.past.map(function (h) {
+        return [h.journal, h.outcome + (h.decided ? ", " + nice(h.decided, { month: "short", year: "numeric" }) : "")];
+      })));
+      return [card].concat(mineNow.length ? [group(mineNow.map(task), "Tasks")] : []);
+    }
+    var known = facts([["Status", going(p)[0], "tone " + going(p)[1]], when("Next update", p.next_update), when("Deadline", p.deadline),
+      p.priority != null && ["Priority", p.priority], ["Code", p.code]]);
+    card.appendChild(known);
+    var names = steps(), now = stepOf(p), here = function (t) { return names.includes(t.step); };
+    var loose = mineNow.filter(function (t) { return !here(t); }), road = el("ol", "card road"), run = [];
+    function flush(done) {  // steps with nothing on them share one line
+      if (!run.length) return;
+      road.appendChild(el("li", done ? "past" : "next", null,
+        el("h3", "", run.length > 1 ? count(run.length, "step") + (done ? " finished" : " to come") : run[0]),
+        el("p", "", run.length > 1 ? run.join(", ") : done ? "Finished" : "Still to come")));
+      run = [];
+    }
+    names.forEach(function (name, i) {
+      var on = mineNow.filter(function (t) { return t.step === name; }), done = i + 1 < now, current = i + 1 === now;
+      if (current) flush(true);
+      if (!on.length && !current) return run.push(name);
+      flush(done);
+      var li = el("li", current ? "now" : done ? "past" : "next", null, el("h3", "", name),
+        el("p", "", current ? "The project is here. " + (p.stage ? SAYS[p.stage - 1] : PHASES[name] + ".") : done ? "Finished" : "Still to come"),
+        on.length ? el.apply(null, ["div", "box", null].concat(on.map(task))) : null);
+      if (current) li.setAttribute("aria-current", "step");
+      road.appendChild(li);
+    });
+    flush(false);
+    return [el("section", "", null, el("h2", "group", "Steps"), road)].concat(loose.length ? [group(loose.map(task), "Tasks")] : [],
+      el("section", "", null, el("h2", "group", "Details"), card));
+  }
   function progress(p, colour) {
     var track = el("ol", "track " + colour);
     TRACK.forEach(function (name, index) {
@@ -79,87 +178,10 @@
     return track;
   }
 
-  function paper(p, key) {
-    var s = stage(p);
-    var active = ["technical_check", "with_editor", "under_review", "revise"].includes(p.status);
-    var state = el("div", "state", null, badge(s[0] + (p.round ? " · R" + p.round : ""), s[1]),
-      p.since ? el("span", "secondary", "Since " + nice(p.since)) : null);
-    var ago = p.last_checked ? -daysTo(p.last_checked) : null;
-    if (ago !== null || active) state.appendChild(el("span", "secondary",
-      ago === null ? "Not checked yet" : ago <= 0 ? "Checked today" : "Checked " + count(ago, "day") + " ago"));
-    var who = identity(p, p.journal);
-    if (p.past.length) who.appendChild(el("p", "secondary tried", "Tried before: " + p.past.map(function (h) { return h.journal; }).join(", ")));
-    var content = [who, state,
-      active ? progress(p, s[1]) : el("p", "meaning", s[2])];
-    var info = el("div", "info");
-    if (active) info.appendChild(el("p", "", s[2]));
-    if (p.past.length) {
-      var history = el("ul", "history");
-      p.past.forEach(function (h) {
-        history.appendChild(el("li", "", null, el("span", "", h.journal),
-          el("span", "secondary", h.outcome + (h.decided ? " · " + nice(h.decided, { month: "short", year: "numeric" }) : ""))));
-      });
-      info.append(el("h3", "", "Previous journals"), history);
-    }
-    if (!info.childElementCount) {
-      var row = el("article", "row");
-      row.append(...content);
-      return row;
-    }
-    var summary = el("summary", "row", null, ...content);
-    summary.appendChild(el("span", "chevron", null, el("span", "sr-only", "Submission details")));
-    var details = el("details", "paper", null, summary, info);
-    remember(details, "paper-" + key);
-    return el("article", "", null, details);
-  }
-
-  function remember(details, key) {
-    details.open = !!open[key];
-    details.addEventListener("toggle", function () { open[key] = details.open; });
-  }
-
-  function expected(name, when) {
-    if (!when) return null;
-    var left = daysTo(when);
-    return el("div", "date", null, el("span", "", name + " " + nice(when)),
-      el("span", left < 0 ? "late" : left === 0 ? "today" : "secondary",
-        left === 0 ? "Today" : left > 0 ? count(left, "day") + " left" : count(-left, "day") + " late"));
-  }
-
-  function project(p, key) {
-    var g = going(p), dates = el("div", "dates", null,
-      expected("Next update", p.next_update), expected("Deadline", p.deadline));
-    if (!dates.childElementCount) dates.appendChild(el("span", "secondary", "No dates set"));
-    var paper = identity(p);
-    if (p.priority != null) paper.prepend(el("span", "priority", "Priority " + p.priority));
-    var phase = el("div", "phase-name", null, el("strong", "", p.phase),
-      el("p", "secondary", p.stage ? p.stage_name : PHASES[p.phase]));
-    var card = el("article", "row", null, paper, badge(g[0], g[1]), phase, dates);
-    if (p.stage) {
-      phase.appendChild(el("p", "explanation", SAYS[p.stage - 1]));
-      var list = el("ol", "steps");
-      for (var i = 1; i <= p.stages; i++) {
-        var done = i < p.stage || p.status === "complete";
-        var li = el("li", done ? "past" : i === p.stage ? "now" : "",
-          data.stage_names[i] + (done ? " (done)" : i === p.stage ? " (now)" : ""));
-        if (!done && i === p.stage) li.setAttribute("aria-current", "step");
-        list.appendChild(li);
-      }
-      var more = el("details", "more", null, el("summary", "plain", null,
-        el("span", "closed", "See all steps"), el("span", "opened", "Hide steps"), el("span", "chevron")),
-        list);
-      remember(more, "steps-" + key);
-      phase.prepend(el("span", "step-count", "Step " + p.stage + " of " + p.stages));
-      card.appendChild(more);
-    }
-    return card;
-  }
-
   // What this browser sent. The id is the only proof of who sent it, so it never leaves this list and the form;
   // the page knows each one by a fingerprint of the id.
-  var mine = [];
-  try { mine = JSON.parse(localStorage.getItem("sent")) || []; } catch (e) { /* storage is off: it lasts until the page closes */ }
-  function save() { try { localStorage.setItem("sent", JSON.stringify(mine)); } catch (e) { /* as above */ } }
+  var mine = kept("sent") || [];
+  function save() { keepFor("sent", mine); }
   function owned(r) { return r.id && mine.find(function (m) { return m.shown === r.id; }); }
   function onPage(m) { return (m.kind === "topic" ? data.topics : data.tasks).find(function (r) { return r.id === m.shown; }); }
 
@@ -225,11 +247,12 @@
       send(Object.assign({ id: m.id, kind: kind }, values)).then(function (sent) {
         Object.assign(m, { sent: sent, values: values, waiting: !!r.waiting, settled: false });
         save();
+        $("about").close();
         render();
       }).catch(function (error) { problem.textContent = why(error); problem.hidden = false; b.disabled = false; });
     });
-    if (!r.done) action("Edit", function () { forms[kind](m, r); });
-    action("Delete", function () { forms.gone(m, r); });
+    if (!r.done) action("Edit", function () { $("about").close(); forms[kind](m, r); });
+    action("Delete", function () { $("about").close(); forms.gone(m, r); });
     box.appendChild(problem);
     return box;
   }
@@ -238,31 +261,72 @@
     return el("article", "row", null, words, badge("Waiting for approval", "amber"));
   }
 
+  function late(t) { return !t.done && !t.waiting && t.due && daysTo(t.due) < 0; }
+  function byDue(a, b) {  // open before done; then the nearest date; then what has no date
+    function rank(t) { return (t.done ? "2" : "1") + (t.due || "9999"); }
+    return rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0;
+  }
+  function state(t) {
+    if (t.done) return ["Done " + nice(t.done)];
+    if (t.waiting) return ["Waiting for approval", "tone amber"];
+    if (!t.due) return [""];
+    var n = daysTo(t.due);
+    return n < 0 ? [count(-n, "day") + " late", "late"] : [n === 0 ? "Due today" : n === 1 ? "Due tomorrow" : "Due " + nice(t.due), n ? "" : "today"];
+  }
   function task(t) {
-    var late = !t.done && t.due && daysTo(t.due) < 0;
-    var job = el("div", "job", null, el("h2", "", t.task));
-    if (t.paper) {
-      var see = el("button", "plain paper-link", t.paper);
-      see.type = "button";
-      see.setAttribute("aria-label", "View paper, " + t.paper);
-      see.addEventListener("click", function () {
-        reset();
-        $("find").value = t.paper;
-        go(t.where);
-        $("heading").focus({ preventScroll: true });
-      });
-      job.appendChild(see);
-    }
-    var own = actions(t, "task");
-    if (own) job.appendChild(own);
-    var people = el("div", "people", null, el("span", "sr-only", "Assigned to "));
-    t.students.forEach(function (s) { people.appendChild(el("span", "initials", s)); });
-    if (!t.students.length) people.appendChild(el("span", "", "Anyone"));
-    var state = t.done ? badge("Done", "green") : t.waiting ? badge("Waiting for approval", "amber") : late ? badge("Late", "red") : badge("To do", "blue");
-    var date = t.done ? el("div", "date", null, el("span", "", "Done " + nice(t.done)),
-      t.due ? el("span", "secondary", "Due " + nice(t.due)) : null) :
-      expected("Due", t.due) || el("span", "secondary", "No due date");
-    return el("article", "row", null, job, people, state, el("div", "dates", null, date));
+    var people = t.students.join(", "), s = state(t);
+    var row = press("item task" + (t.done ? " done" : ""), function () { about(t); }, el("b", "", t.task),
+      line([s, [people || (s[0] ? "" : "Anyone can take it")]]));
+    row.dataset.key = "task-" + (t.id || t.task);
+    return row;
+  }
+  function about(t) {
+    var box = $("about"), own = actions(t, "task");
+    $("about-title").textContent = t.task;
+    $("about-body").replaceChildren(facts([["Project", t.paper], ["For", t.students.join(", ") || "Anyone"], when("Due", !t.done && t.due),
+      ["Status", t.done ? "Done " + nice(t.done) : t.waiting ? "Waiting for approval" : "To do", t.waiting && !t.done ? "tone amber" : ""]]),
+      own || el("p", "secondary", "Only the person who added a task can change it, from the device they used."));
+    box.showModal();
+  }
+
+  // Tasks needed: one list per project. The arrow closes a list; the page remembers which are closed.
+  function folders(rows, searching) {
+    var names = [];
+    rows.forEach(function (t) { if (!names.includes(t.paper)) names.push(t.paper); });
+    return names.map(function (name) {
+      var all = rows.filter(function (t) { return t.paper === name; }).sort(byDue);
+      return { name: name, open: all.filter(function (t) { return !t.done; }), done: all.filter(function (t) { return t.done; }), at: all[0].where };
+    }).sort(function (a, b) {
+      return !a.open.length - !b.open.length || !a.name - !b.name || (a.open.length ? byDue(a.open[0], b.open[0]) : 0);
+    }).map(function (g) {
+      var on = searching || (g.name in shut ? !shut[g.name] : g.open.length > 0), n = g.open.filter(late).length;
+      var waits = g.open.filter(function (t) { return t.waiting; }).length;
+      var head = press("fold", function () { shut[g.name] = on; keepFor("closed", shut); render(); }, el("h2", "", g.name || "Other tasks"),
+        el("span", "chevron"), line([[g.open.length ? count(g.open.length, "task") : "All done"], n ? [n + " late", "late"] : waits ? [waits + " waiting for approval"] : null]));
+      head.dataset.key = "fold-" + g.name;
+      head.setAttribute("aria-expanded", String(on));
+      var box = el("section", "card", null, head);
+      if (!on) return box;
+      box.append(...g.open.map(task));
+      var showDone = searching || !g.open.length || finished[g.name];
+      if (showDone) box.append(...g.done.map(task));
+      var foot = el("div", "foot", null,
+        g.done.length && !showDone ? press("plain", function () { finished[g.name] = true; render(); }, el("span", "", "Show " + g.done.length + " done")) : null,
+        g.name && record({ tab: g.at, title: g.name }) ? press("plain take", function () { visit(g.at, g.name); }, el("span", "", "Take me to project"), el("span", "chevron")) : null);
+      if (foot.childElementCount) box.appendChild(foot);
+      return box;
+    });
+  }
+  function chips(rows) {
+    var names = (data.people || []).slice();
+    rows.forEach(function (t) { t.students.forEach(function (s) { if (!names.includes(s)) names.push(s); }); });
+    if (!names.includes(who)) who = "";
+    $("who").replaceChildren.apply($("who"), [""].concat(names).map(function (name) {
+      var b = press("", function () { who = name; keepFor("tasks-for", who); render(); }, el("span", "", name || "Everyone"));
+      b.dataset.key = "who-" + name;
+      b.setAttribute("aria-pressed", String(who === name));
+      return b;
+    }));
   }
 
   function button(cls, group, value, inside) {
@@ -327,9 +391,7 @@
   var is = {
     stage: function (r, v) { return r.status === v; }, round: function (r, v) { return r.round === v; },
     phase: function (r, v) { return r.phase === v; }, step: function (r, v) { return r.stage === v; },
-    going: function (r, v) { return r.status === v; },
-    who: function (r, v) { return v === ANY ? !r.students.length : r.students.indexOf(v) >= 0; },
-    state: function (r, v) { return v === "waiting" ? !!r.waiting && !r.done : (r.done ? "done" : "todo") === v; }
+    going: function (r, v) { return r.status === v; }
   };
   function keep(rows, groups) {
     return rows.filter(function (r) {
@@ -349,16 +411,6 @@
     var rounds = [["", "All rounds"]];
     for (var r = 0; r <= top; r++) rounds.push([r, roundName(r)]);
     filter("Round", "round", rounds, keep(rows, ["stage"]));
-  }
-
-  function taskFilters(all, rows) {
-    var names = [];
-    all.forEach(function (t) { t.students.forEach(function (s) { if (!names.includes(s)) names.push(s); }); });
-    var who = [["", "All people"]].concat(names.sort().map(function (s) { return [s, s]; }));
-    if (all.some(function (t) { return !t.students.length; })) who.push([ANY, "Anyone"]);
-    filter("Assigned to", "who", who, keep(rows, ["state"]));
-    filter("Status", "state", [["", "All tasks"], ["todo", "To do", "blue"]]
-      .concat(all.some(function (t) { return is.state(t, "waiting"); }) ? [["waiting", "Waiting for approval", "amber"]] : [], [["done", "Done", "green"]]), keep(rows, ["who"]));
   }
 
   function pipelineFilters(all, rows) {
@@ -391,74 +443,130 @@
   }
 
   var views = {
-    tracker: { title: "Submission tracker", search: "Search by title, code or journal",
-      groups: ["stage", "round"], filters: trackerFilters, draw: paper,
-      columns: ["Paper & journal", "Status", "Journal progress"] },
-    tasks: { title: "Tasks needed", search: "Search tasks",
-      groups: ["who", "state"], filters: taskFilters, draw: task,
-      columns: ["Task & paper", "Assigned to", "Status", "Due date"] },
-    pipeline: { title: "Pipeline", search: "Search by title or project code",
-      groups: ["phase", "step", "going"], filters: pipelineFilters, draw: project,
-      columns: ["Paper", "Status", "Phase", "Key dates"] }
+    tracker: { title: "Submission tracker", search: "Search by title, code or journal", groups: ["stage", "round"], filters: trackerFilters,
+      draw: function (rows) {
+        return WITH.map(function (g) {
+          var some = rows.filter(function (p) { return g[1].includes(p.status); });
+          return some.length ? group(some.map(paper), g[0]) : null;
+        }).filter(Boolean);
+      } },
+    tasks: { title: "Tasks needed", search: "Search tasks and projects", groups: [], filters: function () {}, draw: folders },
+    pipeline: { title: "Pipeline", search: "Search by title or project code", groups: ["phase", "step", "going"], filters: pipelineFilters,
+      draw: function (rows) { return [group(rows.map(project))]; } }
   };
+
+  function record(place) {
+    return place && (place.tab === "tracker" ? data.papers : data.projects).find(function (p) { return p.title === place.title; });
+  }
 
   function render() {
     if (!data) return;
     var focused = document.activeElement.dataset.key;
-    var view = views[tab], tasks = tab === "tasks", q = $("find").value.trim().toLowerCase();
-    var all = tab === "tracker" ? data.papers : tasks ? listed("task") : data.projects;
-    var thing = tasks ? "task" : "paper";
-    var rows = all.filter(function (r) {
-      var fields = tasks ? [r.task, r.paper].concat(r.students) : [r.title, r.code, r.journal || ""];
-      return fields.join(" ").toLowerCase().includes(q);
-    });
+    var one = record(at), view = views[tab], tasks = tab === "tasks", q = $("find").value.trim().toLowerCase();
+    if (!one) at = null;
     Object.keys(views).forEach(function (name) {
       $("tab-" + name).setAttribute("aria-pressed", String(tab === name));
     });
-    $("heading").textContent = view.title;
+    document.body.classList.toggle("inside", !!one);
+    $("back").hidden = !one;
+    $("back-to").textContent = from === "tasks" ? "Back to tasks" : view.title;
+    $("heading").textContent = one ? one.title : view.title;
     $("find").placeholder = view.search;
     $("find").setAttribute("aria-label", view.search);
-    document.querySelectorAll(".add").forEach(function (b) { b.hidden = !tasks || !data.form; });
+    document.querySelectorAll(".add").forEach(function (b) { b.hidden = !data.form || !tasks && !b.closest("nav"); });
+    document.querySelector("nav").classList.toggle("adds", !!data.form);
     $("filters").replaceChildren();
     $("phases").replaceChildren();
+    $("place").replaceChildren();
+    $("who").hidden = !tasks || !!one;
+    if (one) {
+      $("phases").hidden = $("clear").hidden = $("proposed").hidden = true;
+      $("shown").textContent = tab === "tracker" ? stage(one)[0] + " · " + one.journal : where(one);
+      var step = tab === "tracker" ? active(one) && one.step : stepOf(one);
+      if (step) $("place").appendChild(bar(step, tab === "tracker" ? TRACK.length : steps().length));
+      $("papers").className = "one";
+      $("papers").replaceChildren.apply($("papers"), detail(one));
+      return refocus(focused);
+    }
+    var all = tab === "tracker" ? data.papers : tasks ? listed("task") : data.projects;
+    var thing = tasks ? "task" : "paper";
+    if (tasks) chips(all);
+    var rows = all.filter(function (r) {
+      var fields = tasks ? [r.task, r.paper].concat(r.students) : [r.title, r.code, r.journal || ""];
+      return fields.join(" ").toLowerCase().includes(q) && (!tasks || !who || r.students.includes(who));
+    });
     $("phases").hidden = tab !== "pipeline" || !(all.length || data.papers.length);
     if (all.length || !$("phases").hidden) view.filters(all, rows);
 
     var shown = keep(rows, view.groups), list = $("papers");
-    list.replaceChildren();
     list.className = tab;
     $("shown").textContent = (shown.length === all.length ? "" : shown.length + " of ") + count(all.length, thing);
     $("clear").hidden = !q && view.groups.every(function (g) { return pick[g] === ""; });
-    if (shown.length) {
-      var labels = el("div", "columns");
-      view.columns.forEach(function (name) { labels.appendChild(el("span", "", name)); });
-      list.appendChild(labels);
-      shown.forEach(function (r) { list.appendChild(view.draw(r, all.indexOf(r))); });
-    } else {
-      list.appendChild(el("div", "empty", null,
-        el("h2", "", all.length ? "No matching " + thing + "s" : "No " + thing + "s yet"),
-        el("p", "secondary", all.length ? "Try a different search or clear the filters." :
-          tasks ? "New tasks will appear here when they’re assigned." :
-          "Papers will appear here when they’re added.")));
-    }
+    list.replaceChildren.apply(list, shown.length ? view.draw(shown, !!q) : [el("div", "empty", null,
+      el("h2", "", all.length ? "No matching " + thing + "s" : "No " + thing + "s yet"),
+      el("p", "secondary", all.length ? "Try another person or another word." :
+        tasks ? "New tasks will appear here when they’re assigned." :
+        "Papers will appear here when they’re added."))]);
     if (tasks) {
       var ideas = listed("topic").filter(function (t) { return (t.topic + " " + t.detail).toLowerCase().includes(q); });
       $("topics").replaceChildren.apply($("topics"), ideas.map(topic));
       $("topic-count").textContent = ideas.length;
     }
     $("proposed").hidden = !tasks || !ideas.length;
-    if (focused) {
-      var again = document.querySelector('[data-key="' + CSS.escape(focused) + '"]');
-      if (again && !again.offsetWidth && again.closest(".filter")) again = again.closest(".filter").querySelector(".toggle");
-      if (again) again.focus({ preventScroll: true });
-    }
+    refocus(focused);
   }
+  function refocus(key) {
+    if (!key) return;
+    var again = document.querySelector('[data-key="' + CSS.escape(key) + '"]');
+    if (again && !again.offsetWidth && again.closest(".filter")) again = again.closest(".filter").querySelector(".toggle");
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  // Opening a project adds a step to the browser's history, so the phone's own back gesture closes it again.
+  function visit(name, title) {
+    down = window.scrollY;
+    from = tab;
+    at = { tab: name, title: title };
+    tab = name;
+    history.pushState({ tab: tab, at: at, from: from }, "");
+    render();
+    window.scrollTo(0, 0);
+    $("heading").focus({ preventScroll: true });
+  }
+  $("back").addEventListener("click", function () {
+    if (history.state && history.state.from) return history.back();
+    go(tab);
+  });
+  window.addEventListener("popstate", function (e) {
+    var s = e.state || {}, was = at;
+    document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); });
+    tab = views[s.tab] ? s.tab : "tracker";
+    at = s.at || null;
+    from = s.from || null;
+    render();
+    window.scrollTo(0, at || !was ? 0 : down);
+  });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   function go(name) {
     tab = name;
+    at = from = null;
+    history.replaceState({ tab: tab }, "");
     render();
     window.scrollTo(0, 0);
   }
+  function finding(on) {  // on a phone the search box stays away until it is asked for
+    document.body.classList.toggle("finding", on);
+    $("look").setAttribute("aria-expanded", String(on));
+    $("look").setAttribute("aria-label", on ? "Close search" : "Search");
+  }
+  $("look").addEventListener("click", function () {
+    var on = !document.body.classList.contains("finding");
+    finding(on);
+    if (on) return $("find").focus();
+    $("find").value = "";
+    render();
+  });
   Object.keys(views).forEach(function (name) {
     $("tab-" + name).addEventListener("click", function () {
       if (name !== tab) reset();
@@ -468,11 +576,14 @@
   function reset() {
     Object.keys(pick).forEach(function (k) { pick[k] = ""; });
     $("find").value = "";
+    finding(false);
   }
   $("clear").addEventListener("click", function () {
     reset();
+    who = "";
+    keepFor("tasks-for", who);
     render();
-    $("find").focus();
+    $("heading").focus({ preventScroll: true });
   });
 
   // The forms send to the person's own Google script, which keeps each message until the app collects it.
@@ -485,7 +596,8 @@
       box.value = name;
       return el("label", "", null, box, document.createTextNode(name));
     }));
-    papers.replaceChildren(new Option("No specific paper", ""));
+    papers.replaceChildren(new Option("Choose a project", ""));
+    papers.required = data.papers.length + data.projects.length > 0;  // a task belongs to a project
     [["Submission tracker", data.papers], ["Pipeline", data.projects]].forEach(function (g) {
       var group = el("optgroup");
       group.label = g[0];
@@ -507,7 +619,9 @@
   }
   // forms.task(), forms.topic() open an empty form; with something this browser sent, they change it. forms.gone() deletes.
   var forms = {};
-  document.querySelectorAll("dialog").forEach(function (box) {
+  $("about-close").addEventListener("click", function () { $("about").close(); });
+  $("to-topic").addEventListener("click", function () { $("new-task").close(); forms.topic(); });
+  document.querySelectorAll("dialog:not(#about)").forEach(function (box) {
     var form = box.querySelector("form"), sent = box.querySelector(".sent"), kind = form.dataset.kind;
     var button = form.querySelector("[type=submit]"), problem = form.querySelector(".problem"), title = form.querySelector("h2");
     var words = [title.textContent, button.textContent], id = "", old = null, row = null;
@@ -520,6 +634,7 @@
         if (kind === "task") choices();
         id = m ? m.id : randomId();
       }
+      if (kind === "task" && !m && at && !form.elements.paper.value) form.elements.paper.value = at.title;
       old = m || null;
       row = r;
       if (kind === "gone") $("gone-what").textContent = "“" + (r.task || r.topic) + "” will leave this page for everyone.";
@@ -564,7 +679,12 @@
             else { m.values = values; m.waiting = true; }
           }
           save();
-          if (!was) reset();  // a filter must not hide what was just sent
+          if (!was) {  // neither a filter nor a closed list may hide what was just sent
+            reset();
+            if (who && !(values.people || []).includes(who)) who = "";
+            if (!at && kind !== "gone") tab = "tasks";
+          }
+          if (kind === "task") { delete shut[values.paper]; keepFor("closed", shut); }
           render();
           if (!sent || was) return box.close();
           form.hidden = true;
@@ -585,9 +705,10 @@
   }
   function show(d) {
     data = d;
+    document.body.classList.add("ready");
     settle();
     document.title = $("site-title").textContent = d.title || "MENA Finance and Governance Lab";
-    $("updated").textContent = "Updated " + new Date(d.generated).toLocaleString("en-GB",
+    $("updated").textContent = $("updated-too").textContent = "Updated " + new Date(d.generated).toLocaleString("en-GB",
       { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     $("updated").title = "Last updated " + new Date(d.generated).toLocaleString("en-GB");
   }
@@ -605,8 +726,19 @@
       var code = new URLSearchParams(location.search).get("code");
       if (code) {
         $("find").value = code;
+        finding(true);
         var here = function (r) { return r.code && r.code.toLowerCase() === code.toLowerCase(); };
-        if (!d.papers.some(here) && d.projects.some(here)) tab = "pipeline";
+        var sent = d.papers.find(here), found = sent || d.projects.find(here);
+        if (found) {
+          tab = sent ? "tracker" : "pipeline";
+          at = { tab: tab, title: found.title };
+          $("find").value = "";
+          finding(false);
+        }
+      } else if (history.state && views[history.state.tab]) {  // the page was reloaded
+        tab = history.state.tab;
+        at = history.state.at || null;
+        from = history.state.from || null;
       }
       $("find").addEventListener("input", render);
       render();

@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#6b1f33">
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>MENA Finance and Governance Lab</title>
   <link rel="icon" href="logo.svg?v=2db5a11ddf8aec7d" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=d797262a0bdd54be">
-  <script defer src="app.js?v=084c033c1840b241"></script>
+  <link rel="stylesheet" href="style.css?v=d64fdbfbe33b1335">
+  <script defer src="app.js?v=19ada529252bc257"></script>
 </head>
 <body>
 <header>
@@ -19,15 +19,17 @@
     </a>
     <nav aria-label="Pages">
       <button type="button" id="tab-tracker" aria-pressed="true">
-        Submission tracker
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg><span class="long">Submission tracker</span><span class="short">Tracker</span>
       </button>
       <button type="button" id="tab-tasks" aria-pressed="false">
-        Tasks needed
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 1.5 1.5L8 6M4 16l1.5 1.5L8 15M12 7.5h8M12 16.5h8"/></svg><span class="long">Tasks needed</span><span class="short">Tasks</span>
       </button>
       <button type="button" id="tab-pipeline" aria-pressed="false">
-        Pipeline
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg><span class="long">Pipeline</span><span class="short">Pipeline</span>
       </button>
+      <button type="button" class="add solid" data-kind="task" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>
     </nav>
+    <button type="button" id="look" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></button>
     <div class="stamp">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       <span id="updated"></span>
@@ -36,12 +38,14 @@
 </header>
 <main class="wrap">
   <div class="toolbar">
-    <div>
+    <div class="title">
+      <button type="button" id="back" class="plain" hidden><span class="chevron"></span><span id="back-to"></span></button>
       <h1 id="heading" tabindex="-1"></h1>
       <div class="results">
         <span id="shown" role="status">Loading…</span>
-        <button type="button" id="clear" class="plain" hidden>Clear filters</button>
+        <button type="button" id="clear" class="plain" hidden>Show everything</button>
       </div>
+      <div id="place"></div>
     </div>
     <div class="tools">
     <button type="button" class="add solid" data-kind="task" hidden>Add a task</button>
@@ -53,6 +57,7 @@
     </div>
   </div>
   <div id="phases" role="group" aria-label="Papers by phase" hidden></div>
+  <div id="who" role="group" aria-label="Whose tasks" hidden></div>
   <div class="layout">
     <div id="filters"></div>
     <div class="lists">
@@ -63,17 +68,24 @@
       </section>
     </div>
   </div>
+  <p id="updated-too" class="secondary"></p>
   <noscript><p>This page needs JavaScript to show the papers. The raw data is in <a href="status.json">status.json</a>.</p></noscript>
 </main>
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title"></h2>
+  <div id="about-body"></div>
+  <div class="buttons"><button type="button" id="about-close">Close</button></div>
+</dialog>
 <dialog id="new-task" aria-labelledby="task-title">
   <form data-kind="task">
     <h2 id="task-title">Add a task</h2>
     <label>What needs doing?<textarea name="text" rows="3" maxlength="500" required></textarea></label>
     <fieldset><legend>Who is it for?</legend><div id="new-people"></div></fieldset>
-    <label>Which paper is it about?<select name="paper" id="new-paper"></select></label>
+    <label>Which project is it for?<select name="paper" id="new-paper"></select></label>
     <label>When is it due?<input type="date" name="due"></label>
     <label class="website" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
     <p class="secondary">No account needed. Everyone can read it here right away, so leave out private details.</p>
+    <button type="button" class="plain" id="to-topic">A new idea? Propose a topic instead</button>
     <p class="problem" role="alert" hidden></p>
     <div class="buttons"><button type="submit" class="solid">Add task</button><button type="button" class="close">Cancel</button></div>
   </form>
