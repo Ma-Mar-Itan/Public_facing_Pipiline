@@ -14,6 +14,7 @@
     technical_check: ["Technical check", "blue", "The journal is checking the files before an editor reads it."],
     with_editor: ["With editor", "blue", "The editor is deciding what happens next."],
     under_review: ["Under review", "blue", "Reviewers are checking the paper and preparing their comments."],
+    decision: ["Decision in Process", "blue", "The reviews are in and the editor is making a decision."],
     revise: ["Revising", "amber", "The reviewers asked for changes and we are making them."],
     rejected: ["Rejected", "red", "We’re choosing a new journal."],
     accepted: ["Accepted", "green", "The journal has agreed to publish it."],
@@ -21,7 +22,7 @@
     withdrawn: ["Withdrawn", "", "We took it back from the journal."],
     retired: ["Retired", "", "We have stopped working on this paper."]
   };
-  var WITH = [["With a journal", ["technical_check", "with_editor", "under_review", "revise"]], ["Choosing a journal", ["rejected", "preparing"]],
+  var WITH = [["With a journal", ["technical_check", "with_editor", "under_review", "decision", "revise"]], ["Choosing a journal", ["rejected", "preparing"]],
     ["Accepted and published", ["accepted", "published"]], ["No longer sent", ["withdrawn", "retired"]]];
   var TRACK = ["Checks", "Editor", "Reviewers", "Decision"];
   var PHASES = {
