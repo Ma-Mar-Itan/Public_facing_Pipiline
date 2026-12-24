@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-24T12:07:44+00:00",
+  "generated": "2026-12-24T12:08:32+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -306,17 +306,6 @@
   ],
   "tasks": [
     {
-      "id": "252349a2c75f6796e97add2e",
-      "task": "Tasks can be assigned to a specific person, this way when we eventually have 20+ active projects you can filter them by what needs your approval or revision",
-      "students": [
-        "Malek"
-      ],
-      "due": "",
-      "done": "",
-      "paper": "",
-      "where": ""
-    },
-    {
       "task": "Dr. needs to approve the UAE website design & take a decision regarding the domain name.",
       "students": [
         "Dr. Mahmoud"
@@ -343,6 +332,27 @@
       ],
       "due": "",
       "done": "",
+      "paper": "",
+      "where": ""
+    },
+    {
+      "task": "Get the data from LSEG workspace",
+      "students": [
+        "Malek"
+      ],
+      "due": "",
+      "done": "",
+      "paper": "The Macroeconomic Determinants of Equity Market Valuation: International Evidence from Price–Earnings Ratios",
+      "where": "pipeline"
+    },
+    {
+      "id": "252349a2c75f6796e97add2e",
+      "task": "Tasks can be assigned to a specific person, this way when we eventually have 20+ active projects you can filter them by what needs your approval or revision",
+      "students": [
+        "Malek"
+      ],
+      "due": "",
+      "done": "2026-12-24",
       "paper": "",
       "where": ""
     }
