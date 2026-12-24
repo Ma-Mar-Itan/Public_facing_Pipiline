@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-24T09:27:52+00:00",
+  "generated": "2026-12-24T10:14:17+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -162,7 +162,7 @@
       "round": 2,
       "step": 3,
       "since": "2026-12-22",
-      "last_checked": "",
+      "last_checked": "2026-12-24",
       "past": [],
       "note": ""
     },
