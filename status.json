@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-24T12:21:19+00:00",
+  "generated": "2026-12-25T08:48:01+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -71,6 +71,18 @@
     "retired": "Retired"
   },
   "papers": [
+    {
+      "title": "Trade policy uncertainty and Islamic equity sector returns",
+      "code": "",
+      "journal": "Journal of Islamic and Middle Eastern Finance and Management",
+      "status": "technical_check",
+      "round": 0,
+      "step": 1,
+      "since": "2026-12-25",
+      "last_checked": "",
+      "past": [],
+      "note": ""
+    },
     {
       "title": "Green Capability Gap: Why Renewable Energy and Workforce Development Must Go Together in MENA",
       "code": "",
