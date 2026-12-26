@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-25T09:27:12+00:00",
+  "generated": "2026-12-26T06:33:47+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -368,6 +368,19 @@
       "where": "pipeline"
     },
     {
+      "id": "3a0da7ee514bb44a97832e17",
+      "waiting": true,
+      "task": "Can household financial inclusion contribute to Biodiversity conservation? Evidence from household-level data",
+      "students": [
+        "Malek",
+        "Dr. Mahmoud"
+      ],
+      "due": "",
+      "done": "",
+      "paper": "UAE & Nature dependence",
+      "where": "pipeline"
+    },
+    {
       "id": "252349a2c75f6796e97add2e",
       "task": "Tasks can be assigned to a specific person, this way when we eventually have 20+ active projects you can filter them by what needs your approval or revision",
       "students": [
@@ -380,7 +393,7 @@
     }
   ],
   "topics": [],
-  "collected": "2026-12-25T09:27:09.795Z",
+  "collected": "2026-12-25T18:14:36.925Z",
   "people": [
     "Malek",
     "Dr. Mahmoud"
