@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-29T12:34:37+00:00",
+  "generated": "2026-12-29T12:35:18+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -114,9 +114,15 @@
       "status": "with_editor",
       "round": 0,
       "step": 2,
-      "since": "2026-12-24",
-      "last_checked": "2026-12-24",
-      "past": [],
+      "since": "2026-12-29",
+      "last_checked": "",
+      "past": [
+        {
+          "journal": "Borsa Istanbul Review",
+          "outcome": "Rejected",
+          "decided": "2026-12-28"
+        }
+      ],
       "note": ""
     },
     {
