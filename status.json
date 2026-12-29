@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-29T13:29:32+00:00",
+  "generated": "2026-12-29T13:42:50+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -375,7 +375,6 @@
     },
     {
       "id": "d879d6f771ca225670ae7f0d",
-      "waiting": true,
       "task": "Repeat the paper with the high frequency data",
       "students": [
         "Malek"
