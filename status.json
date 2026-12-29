@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-29T14:24:18+00:00",
+  "generated": "2026-12-29T15:59:42+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -396,17 +396,6 @@
       "done": "",
       "paper": "UAE & Nature dependence",
       "where": "pipeline"
-    },
-    {
-      "id": "252349a2c75f6796e97add2e",
-      "task": "Tasks can be assigned to a specific person, this way when we eventually have 20+ active projects you can filter them by what needs your approval or revision",
-      "students": [
-        "Malek"
-      ],
-      "due": "",
-      "done": "2026-12-24",
-      "paper": "",
-      "where": ""
     }
   ],
   "topics": [],
