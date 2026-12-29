@@ -327,6 +327,9 @@ dialog .problem { color: #a3242f; font-size: 14px; }
 /* How many papers have each status; pressing one shows only those */
 #counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin-bottom: 24px; }
 .count { display: grid; align-content: start; gap: 2px; padding: 11px 14px 12px; background: white; border: 1px solid var(--line); border-radius: 12px; text-align: left; font-size: 14px; line-height: 1.25; color: var(--muted); }
+#checks:not(:empty) { margin: -14px 0 24px; }
+#checks .count { display: inline-flex; align-items: baseline; gap: 9px; min-height: 44px; font-size: 15px; }
+#checks .count b { font-size: 20px; }
 .count b { font-size: 26px; font-weight: 650; line-height: 1.15; letter-spacing: -.02em; color: var(--tone); }
 .count[aria-pressed=true] { background: var(--tint); border-color: var(--tone); box-shadow: inset 0 0 0 1px var(--tone); color: var(--tone); font-weight: 600; }
 @media (hover: hover) {
@@ -482,6 +485,8 @@ dialog .problem { color: #a3242f; font-size: 14px; }
   #counts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
   .count { min-height: 87px; padding: 10px 12px; font-size: 13.5px; border-radius: 14px; }
   .count b { font-size: 25px; }
+  #checks:not(:empty) { margin: -10px 0 18px; }
+  #checks .count { display: flex; width: 100%; }
   .count:active { background: var(--tint); }
   /* "All papers" takes the room left over, so the last row is always full. */
   .count:first-child:nth-last-child(3n+2) { grid-column: span 2; }

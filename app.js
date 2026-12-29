@@ -6,7 +6,7 @@
   // The project that is open, as {tab, title}; the page it was opened from; and how far down that page was.
   var at = null, from = null, down = 0;
   var who = kept("tasks-for") || "", shut = kept("closed") || {}, finished = {};
-  var pick = { stage: "", round: "", phase: "", step: "", going: "" };
+  var pick = { stage: "", round: "", checked: "", phase: "", step: "", going: "" };
 
   // status -> what a student reads, badge colour, one plain sentence. Order is the order of the buttons.
   var STAGES = {
@@ -95,6 +95,8 @@
   function stepOf(p) { return steps().indexOf(p.phase) + 1; }
   function where(p) { return p.phase + (stepOf(p) ? ", step " + stepOf(p) + " of " + steps().length : ""); }
   function active(p) { return WITH[0][1].includes(p.status); }
+  // The same rule as the app's filter: a finished paper has nothing left to check.
+  function unchecked(p) { return (active(p) || WITH[1][1].includes(p.status)) && (!p.last_checked || daysTo(p.last_checked) < 0); }
   function said(p) { var s = stage(p); return [s[0] + (p.round ? " · R" + p.round : ""), "tone " + s[1]]; }
 
   function paper(p) {
@@ -391,7 +393,7 @@
 
   var is = {
     stage: function (r, v) { return r.status === v; }, round: function (r, v) { return r.round === v; },
-    phase: function (r, v) { return r.phase === v; }, step: function (r, v) { return r.stage === v; },
+    checked: unchecked, phase: function (r, v) { return r.phase === v; }, step: function (r, v) { return r.stage === v; },
     going: function (r, v) { return r.status === v; }
   };
   function keep(rows, groups) {
@@ -407,7 +409,7 @@
   }
 
   function trackerFilters(all, rows) {
-    var inRound = keep(rows, ["round"]);
+    var inRound = keep(rows, ["round", "checked"]);
     statusChoices(all, STAGES).forEach(function (c) {
       var n = c[0] ? inRound.filter(function (r) { return r.status === c[0]; }).length : inRound.length;
       $("counts").appendChild(button("count " + (c[2] || ""), "stage", c[0], [el("b", "", n), el("span", "", c[0] ? c[1] : "All papers")]));
@@ -415,7 +417,10 @@
     var top = Math.max.apply(null, all.map(function (r) { return r.round; }));
     var rounds = [["", "All rounds"]];
     for (var r = 0; r <= top; r++) rounds.push([r, roundName(r)]);
-    if (top) filter("Round", "round", rounds, keep(rows, ["stage"]));
+    if (top) filter("Round", "round", rounds, keep(rows, ["stage", "checked"]));
+    // One button that goes on and off, on phones too, where the filter lists are hidden.
+    if (all.length) $("checks").appendChild(button("count", "checked", "no",
+      [el("b", "", keep(rows, ["stage", "round"]).filter(unchecked).length), el("span", "", "Not checked today")]));
   }
 
   function pipelineFilters(all, rows) {
@@ -448,7 +453,7 @@
   }
 
   var views = {
-    tracker: { title: "Submission tracker", search: "Search by title, code or journal", groups: ["stage", "round"], filters: trackerFilters,
+    tracker: { title: "Submission tracker", search: "Search by title, code or journal", groups: ["stage", "round", "checked"], filters: trackerFilters,
       draw: function (rows) {
         return WITH.map(function (g) {
           var some = rows.filter(function (p) { return g[1].includes(p.status); });
@@ -483,6 +488,7 @@
     $("filters").replaceChildren();
     $("phases").replaceChildren();
     $("counts").replaceChildren();
+    $("checks").replaceChildren();
     $("place").replaceChildren();
     $("who").hidden = !tasks || !!one;
     if (one) {
@@ -509,7 +515,7 @@
     list.className = tab;
     $("shown").textContent = (shown.length === all.length ? "" : shown.length + " of ") + count(all.length, thing);
     // The counts have their own "All papers", and a line appearing above them would move them under the finger.
-    $("clear").hidden = !q && view.groups.every(function (g) { return pick[g] === "" || g === "stage"; });
+    $("clear").hidden = !q && view.groups.every(function (g) { return pick[g] === "" || g === "stage" || g === "checked"; });
     list.replaceChildren.apply(list, shown.length ? view.draw(shown, !!q) : [el("div", "empty", null,
       el("h2", "", all.length ? "No matching " + thing + "s" : "No " + thing + "s yet"),
       el("p", "secondary", all.length ? "Try another person or another word." :
