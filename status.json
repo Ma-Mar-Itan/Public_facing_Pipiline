@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-29T12:56:46+00:00",
+  "generated": "2026-12-29T13:01:48+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -71,6 +71,18 @@
     "retired": "Retired"
   },
   "papers": [
+    {
+      "title": "Bridging Financial and Gender Gaps: The Role of Inclusive Green Finance",
+      "code": "",
+      "journal": "Journal of International Development",
+      "status": "rejected",
+      "round": 0,
+      "step": 4,
+      "since": "2026-12-27",
+      "last_checked": "2026-12-29",
+      "past": [],
+      "note": ""
+    },
     {
       "title": "Does Values-Based Screening Cost Investors?",
       "code": "",
@@ -169,31 +181,19 @@
       "round": 0,
       "step": 2,
       "since": "2026-12-22",
-      "last_checked": "2026-12-24",
+      "last_checked": "2026-12-29",
       "past": [],
       "note": ""
     },
     {
-      "title": "Renewable Energy Adoption and Internal Capability Transformation: Evidence on Skills and Firm Performance",
+      "title": "Renewable Energy Readiness, Workforce Skills, and Firm Performance: Evidence from MENA Firms",
       "code": "",
       "journal": "Renewable Energy",
       "status": "with_editor",
       "round": 0,
       "step": 2,
       "since": "2026-12-22",
-      "last_checked": "2026-12-24",
-      "past": [],
-      "note": ""
-    },
-    {
-      "title": "Bridging Financial and Gender Gaps: The Role of Inclusive Green Finance",
-      "code": "",
-      "journal": "Journal of International Development",
-      "status": "under_review",
-      "round": 0,
-      "step": 3,
-      "since": "2026-12-22",
-      "last_checked": "2026-12-24",
+      "last_checked": "2026-12-29",
       "past": [],
       "note": ""
     },
@@ -205,7 +205,7 @@
       "round": 2,
       "step": 3,
       "since": "2026-12-22",
-      "last_checked": "2026-12-24",
+      "last_checked": "2026-12-29",
       "past": [],
       "note": ""
     },
@@ -217,7 +217,7 @@
       "round": 0,
       "step": 2,
       "since": "2026-12-24",
-      "last_checked": "2026-12-24",
+      "last_checked": "2026-12-29",
       "past": [],
       "note": ""
     },
