@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-29T12:35:18+00:00",
+  "generated": "2026-12-29T12:38:11+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -71,6 +71,18 @@
     "retired": "Retired"
   },
   "papers": [
+    {
+      "title": "Does Values-Based Screening Cost Investors?",
+      "code": "",
+      "journal": "Journal of Finance and Investment",
+      "status": "technical_check",
+      "round": 0,
+      "step": 1,
+      "since": "2026-12-29",
+      "last_checked": "",
+      "past": [],
+      "note": ""
+    },
     {
       "title": "Trade policy uncertainty and Islamic equity sector returns",
       "code": "",
