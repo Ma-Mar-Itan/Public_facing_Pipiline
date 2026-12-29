@@ -1,6 +1,6 @@
 {
   "title": "MENA Finance and Governance Lab",
-  "generated": "2026-12-29T13:42:50+00:00",
+  "generated": "2026-12-29T13:44:32+00:00",
   "phases": [
     {
       "name": "On hold",
@@ -386,7 +386,7 @@
     },
     {
       "id": "3a0da7ee514bb44a97832e17",
-      "waiting": true,
+      "step": "Literature review",
       "task": "Can household financial inclusion contribute to Biodiversity conservation? Evidence from household-level data",
       "students": [
         "Malek",
